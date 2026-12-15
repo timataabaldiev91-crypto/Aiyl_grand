@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="ky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F766E">
+<title>Айыл-Грант</title>
+<meta name="claude:search" content="Мобилдик колдонмо айыл өнүктүрүү комитеттери үчүн: ачык гранттардын тизмеси, гайддар жана тизмектер, 5 кадамдуу грант заявка конструкторы, тең каржылоо эсептегичи, Word (.docx) жана PDF паспорт түзүү. Кыргызча жана орусча. Grant application builder for rural communities in Kyrgyzstan (GrantHub КР).">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Responsive grant platform: mobile-first, desktop two-column grant catalogue. */
+:root{
+  --bg:#F8FAFC; --surface:#FFFFFF; --surface-2:#F1F5F4; --fg:#0F172A; --muted:#4B5B6B; --line:#DCE4EA;
+  --primary:#0F766E; --on-primary:#FFFFFF; --primary-soft:#E3F3F0;
+  --accent:#D97706; --on-accent:#1C1203; --accent-soft:#FEF1DC; --accent-ink:#8A4B00;
+  --c3:#4F6FA8; --good:#15803D; --good-soft:#E4F5E9; --bad:#B42318; --bad-soft:#FDECEA;
+  --head-bg:#0F766E; --head-fg:#FFFFFF; --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05);
+  --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1513; --surface:#122220; --surface-2:#0F1D1B; --fg:#E8F1EF; --muted:#9FB5B0; --line:#223733;
+    --primary:#2DB5A5; --on-primary:#04201C; --primary-soft:#143632;
+    --accent:#F59E0B; --on-accent:#1C1203; --accent-soft:#3A2A0C; --accent-ink:#FBBF5C;
+    --c3:#8FA9DB; --good:#4ADE80; --good-soft:#15301F; --bad:#F87171; --bad-soft:#3A1A18;
+    --head-bg:#0C2B27; --head-fg:#E8F1EF; --shadow:none; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1513; --surface:#122220; --surface-2:#0F1D1B; --fg:#E8F1EF; --muted:#9FB5B0; --line:#223733;
+  --primary:#2DB5A5; --on-primary:#04201C; --primary-soft:#143632;
+  --accent:#F59E0B; --on-accent:#1C1203; --accent-soft:#3A2A0C; --accent-ink:#FBBF5C;
+  --c3:#8FA9DB; --good:#4ADE80; --good-soft:#15301F; --bad:#F87171; --bad-soft:#3A1A18;
+  --head-bg:#0C2B27; --head-fg:#E8F1EF; --shadow:none; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:var(--font);font-size:16px;line-height:1.5;background:var(--bg);color:var(--fg);padding-bottom:104px;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--head-bg);z-index:30}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+.wrap{max-width:560px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+svg{display:block}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--head-bg);color:var(--head-fg)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{display:block;font-size:18px;line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.brand small{display:block;font-size:12px;opacity:.85;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lang{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px;flex:none}
+.lang button{border:0;background:transparent;color:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;min-height:34px;cursor:pointer;letter-spacing:.03em}
+.lang button[aria-pressed="true"]{background:var(--head-fg);color:var(--head-bg)}
+
+main{padding-block:16px}
+.view{display:grid;gap:14px}
+.view.enter{animation:viewIn .3s ease backwards}
+.stepbody.fwd{animation:stepFwd .28s ease backwards}
+.stepbody.back{animation:stepBack .28s ease backwards}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes stepFwd{from{opacity:0;transform:translateX(28px)}}
+@keyframes stepBack{from{opacity:0;transform:translateX(-28px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line)}
+.nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+.nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;border-radius:12px;color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+.nav button .ic{width:24px;height:24px}
+.nav button[aria-current="page"]{color:var(--primary);background:var(--primary-soft)}
+
+/* generic */
+.note{font-size:14px;color:var(--accent-ink);background:var(--accent-soft);border-radius:12px;padding:10px 12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:12px;border:1.5px solid transparent;font-weight:600;font-size:16px;cursor:pointer;text-align:center;line-height:1.25;transition:transform .1s,filter .15s}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.chip:focus-visible,.nav button:focus-visible,.lang button:focus-visible,.cat:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:2px}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn.accent{background:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--fg)}
+.btn.soft{background:var(--primary-soft);color:var(--primary)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.5;cursor:progress}
+.search{position:relative}
+.search .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{padding-left:44px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+
+/* grants */
+.grant{display:grid;gap:12px}
+.g-top{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
+.badge.warn{background:var(--accent-soft);color:var(--accent-ink)}
+.grant h3{font-size:17px;line-height:1.3;font-weight:600;text-wrap:balance}
+.funder{font-size:14px;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.facts dt{font-size:12.5px;color:var(--muted)}
+.facts dd{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.dl-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;margin-bottom:8px}
+.left{font-weight:600;font-size:13.5px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--primary);transition:width .5s ease}
+.bar.hot i{background:var(--accent)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.more{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:10px;font-size:15px}
+.more h4,.sec-h{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.dots li{position:relative;padding-left:20px;margin-top:4px}
+.dots li::before{content:"";position:absolute;left:4px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--primary)}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}
+
+/* forms */
+.field{display:grid;gap:6px}
+.field>label,.lbl{font-weight:600;font-size:14.5px}
+input,select,textarea{width:100%;min-height:48px;padding:11px 13px;font-size:16px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;color:var(--fg);transition:border-color .15s,box-shadow .15s}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent)}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+.hint{font-size:13px;color:var(--muted)}
+.errmsg{font-size:13.5px;color:var(--bad);font-weight:500}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border-color:var(--bad)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stepbody{display:grid;gap:16px}
+.stepbody>h2{font-size:20px;line-height:1.25;letter-spacing:-.01em}
+.suggest{justify-self:start;border:1.5px dashed var(--primary);background:transparent;color:var(--primary);border-radius:10px;padding:6px 12px;min-height:36px;font-size:14px;font-weight:600;cursor:pointer}
+.ginfo{font-size:14px;background:var(--primary-soft);color:var(--fg);border-radius:12px;padding:10px 12px;font-variant-numeric:tabular-nums}
+
+/* stepper */
+.stepper{display:grid;gap:10px}
+.stepper ol{display:flex;align-items:center}
+.stepper li{display:flex;align-items:center;flex:1}
+.stepper li:last-child{flex:none}
+.stepper li:not(:last-child)::after{content:"";flex:1;height:3px;margin:0 6px;background:var(--line);border-radius:2px}
+.stepper li.done:not(:last-child)::after{background:var(--primary)}
+.stepper button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;font-size:15px;display:grid;place-items:center;padding:0;cursor:default}
+.stepper li.cur button{border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
+.stepper li.done button{border-color:var(--primary);color:var(--primary);cursor:pointer}
+.stepper .ic{width:18px;height:18px;stroke-width:3}
+.st-title{font-size:15px;color:var(--muted)}
+.st-title b{color:var(--fg)}
+.wnav{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:4px}
+.wnav.single{grid-template-columns:1fr}
+
+/* category picker */
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.cat{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;min-height:48px;padding:8px 12px;font-weight:600;font-size:15px;text-align:left;cursor:pointer}
+.cat[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.tpls{display:grid;gap:8px}
+.tpl{border:1.5px solid var(--line);background:var(--surface-2);border-radius:12px;padding:10px 12px;text-align:left;font-size:14.5px;line-height:1.45;cursor:pointer;display:block;width:100%}
+.tpl:active{background:var(--primary-soft)}
+.tpl span{display:block;font-size:12.5px;font-weight:600;color:var(--primary);margin-bottom:2px}
+.cnt{font-size:13px;color:var(--muted);text-align:right}
+
+/* calc */
+.donutrow{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center}
+.donut{width:132px;height:132px}
+.donut circle{transition:stroke-dasharray .35s ease,stroke-dashoffset .35s ease}
+.dn-big{font-size:6.2px;font-weight:700;fill:var(--fg);font-family:var(--font)}
+.dn-small{font-size:2.9px;fill:var(--muted);font-family:var(--font)}
+.legend{display:grid;gap:8px;font-size:14px}
+.legend li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:start}
+.legend i{width:12px;height:12px;border-radius:4px;margin-top:5px}
+.legend b{display:block;font-variant-numeric:tabular-nums}
+.legend small{color:var(--muted)}
+.checks{display:grid;gap:8px;margin-top:14px}
+.ck{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;font-size:14.5px;padding:9px 11px;border-radius:12px;align-items:start}
+.ck .ic{margin-top:2px}
+.ck.ok{background:var(--good-soft);color:var(--good)}
+.ck.bad{background:var(--bad-soft);color:var(--bad)}
+.ck span{color:var(--fg)}
+.banner{background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:14.5px;font-weight:500}
+
+/* seg + checks */
+.seg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;min-height:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font-weight:600;font-size:15px;line-height:1.1;text-align:center;padding:4px}
+.seg small{font-size:11px;font-weight:500;color:var(--muted)}
+.seg input:checked+span{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.seg input:checked+span small{color:inherit;opacity:.85}
+.seg input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:2px}
+.mslist{display:grid;gap:8px}
+.ms{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer}
+.ms input{width:22px;height:22px;min-height:0;padding:0;accent-color:var(--primary)}
+.ms .when{font-size:13px;font-weight:600;color:var(--primary);background:var(--primary-soft);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.ms .when:empty{display:none}
+
+/* passport */
+.pass{display:grid;gap:14px}
+.p-head{background:var(--head-bg);color:var(--head-fg);border-radius:12px;padding:14px 16px}
+.p-kicker{font-size:12px;letter-spacing:.09em;text-transform:uppercase;opacity:.85;font-weight:600}
+.p-title{font-size:20px;line-height:1.25;margin:4px 0;text-wrap:balance}
+.p-sub{font-size:13.5px;opacity:.9}
+.p-kv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:6px 12px;font-size:14px}
+.p-kv dt{color:var(--muted)}
+.p-kv dd{font-weight:600;overflow-wrap:anywhere}
+.p-sec{display:grid;gap:6px}
+.p-sec p{font-size:14.5px;overflow-wrap:anywhere}
+.p-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.p-nums div{background:var(--surface-2);border-radius:10px;padding:8px 4px}
+.p-nums b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.p-nums small{font-size:11.5px;color:var(--muted);line-height:1.2;display:block}
+.stack{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--line)}
+.stack i{display:block;height:100%}
+.p-bud{display:grid;gap:4px;font-size:14px}
+.p-bud div{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+.p-bud div span:first-child{display:flex;gap:8px;align-items:center}
+.p-bud i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.p-sched li{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-bottom:1px dashed var(--line);padding:4px 0}
+.p-sched li span:last-child{font-weight:600;white-space:nowrap}
+.issues{display:grid;gap:8px}
+.issue{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--accent-soft);color:var(--accent-ink);border-radius:12px;padding:8px 8px 8px 12px;font-size:14.5px}
+.issue button{border:0;background:var(--surface);color:var(--fg);border-radius:8px;min-height:36px;padding:4px 12px;font-weight:600;cursor:pointer;font-size:14px}
+.okbox{display:flex;gap:8px;align-items:center;background:var(--good-soft);color:var(--good);border-radius:12px;padding:10px 12px;font-weight:600}
+.exports{display:grid;gap:10px}
+.cbox{width:100%;min-height:160px;font-size:14px}
+.confirm{display:grid;gap:10px;background:var(--bad-soft);border-radius:12px;padding:12px}
+.confirm .row2{gap:8px}
+
+/* guides */
+.gd{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.gd summary{list-style:none;display:grid;grid-template-columns:40px minmax(0,1fr) 20px;gap:12px;align-items:center;padding:14px 16px;cursor:pointer;min-height:64px}
+.gd summary::-webkit-details-marker{display:none}
+.gd summary .gi{width:40px;height:40px;border-radius:12px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}
+.gd summary b{font-size:16px;line-height:1.3;font-weight:600}
+.gd summary .chev{transition:transform .2s;color:var(--muted)}
+.gd[open] summary .chev{transform:rotate(180deg)}
+.gd .body{padding:2px 16px 18px;display:grid;gap:12px;font-size:15.5px}
+.steps{display:grid;gap:10px;counter-reset:s}
+.steps li{position:relative;padding-left:38px;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--primary);color:var(--on-primary);font-weight:700;font-size:13.5px;display:grid;place-items:center}
+.callout{background:var(--accent-soft);color:var(--accent-ink);border-radius:12px;padding:10px 12px;font-size:14.5px}
+.formula{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:14.5px;font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tbl table{border-collapse:collapse;width:100%;min-width:420px;font-size:14.5px}
+.tbl th,.tbl td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--surface-2)}
+.tbl td:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.chk{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:center;min-height:52px;padding:6px 12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--surface)}
+.chk input{width:24px;height:24px;min-height:0;padding:0;accent-color:var(--primary)}
+.chk:has(input:checked){background:var(--primary-soft);border-color:var(--primary)}
+.chk:has(input:checked) span{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--fg) 40%,transparent)}
+.chkl{display:grid;gap:8px}
+.progress-l{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);z-index:40;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14.5px;font-weight:500;max-width:min(92vw,460px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* PDF root: always light */
+.pdfroot{position:fixed;left:-10000px;top:0;width:794px;padding:0;background:#fff;color:#0F172A;font-family:var(--font);font-size:12.5px;line-height:1.4;
+  --surface:#fff;--surface-2:#F1F5F4;--fg:#0F172A;--muted:#4B5B6B;--line:#DCE4EA;--primary:#0F766E;--on-primary:#fff;--accent:#D97706;--c3:#4F6FA8;--head-bg:#0F766E;--head-fg:#fff}
+.pdfroot .pass{gap:10px}
+.pdfroot .p-title{font-size:19px}
+.pdfroot .p-kv,.pdfroot .p-sec p,.pdfroot .p-bud,.pdfroot .p-sched li{font-size:12.5px}
+/* ---------- UX refresh: responsive desktop layout and clearer hierarchy ---------- */
+:root{--radius-lg:18px}
+.wrap{max-width:1080px}
+main{padding-block:26px 40px}
+.view{gap:18px}
+.nav .wrap{max-width:720px}
+.top .wrap{padding-block:13px}
+.brand b{font-size:20px}
+.card,.gd{border-radius:18px}
+.card{padding:20px}
+.grant h3{font-size:18px}
+.note{line-height:1.55}
+.grant{gap:14px}
+.grant .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grant .actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.grant .more{line-height:1.6}
+.view-intro{display:grid;gap:7px;padding:4px 2px 2px}
+.view-intro h1{font-size:clamp(25px,4vw,34px);line-height:1.15;letter-spacing:-.035em}
+.view-intro p{max-width:720px;color:var(--muted);font-size:15.5px}
+.demo-label{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;padding:5px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:12px;font-weight:700;letter-spacing:.02em}
+.source-warning{font-size:13px;color:var(--muted);line-height:1.5}
+.deadline-line{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:var(--surface-2);border-radius:12px;font-size:14px}
+.deadline-line strong{font-variant-numeric:tabular-nums}
+@media(min-width:760px){
+ body{padding-bottom:36px}
+ .nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);background:var(--surface);z-index:15}
+ .nav .wrap{grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 16px}
+ .nav button{flex-direction:row;justify-content:center;gap:9px;min-height:48px;font-size:14px}
+ .nav button .ic{width:20px;height:20px}
+ .top{position:relative}
+ .top .wrap{padding-block:16px}
+ main{padding-top:28px}
+ #view[data-view="grants"]{display:block}
+ #view .view[data-view="grants"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:16px}
+ #view .view[data-view="grants"]>.view-intro,#view .view[data-view="grants"]>.note,#view .view[data-view="grants"]>.search,#view .view[data-view="grants"]>.chips,#view .view[data-view="grants"]>#glist{grid-column:1/-1}
+ #glist{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view .view[data-view="builder"]{max-width:780px;margin-inline:auto}
+ #view .view[data-view="guides"]{max-width:900px;margin-inline:auto}
+}
+@media(max-width:420px){.wrap{padding-left:14px;padding-right:14px}.card{padding:15px}.row2{grid-template-columns:1fr}.grant .facts{grid-template-columns:1fr 1fr}.p-nums{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="rgba(255,255,255,.16)"/><path d="M5 26c4-8 8-11 12-11s8 3 12 11z" fill="currentColor" opacity=".92"/><path d="M17 15V8M17 11c-2-3-5-3-6.5-3 0 2.2 2.3 4.2 6.500 3M17 11c2-3 5-3 6.500-3 0 2.200-2.300 4.200-6.500 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <div><b>Айыл-Грант</b><small id="tag"></small></div>
+    </div>
+    <div class="lang" role="group" aria-label="Тил / Язык">
+      <button type="button" data-a="lang" data-v="ky" aria-pressed="true">КЫР</button>
+      <button type="button" data-a="lang" data-v="ru" aria-pressed="false">РУС</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap"><div id="view" aria-live="polite"></div></main>
+
+<nav class="nav" aria-label="Navigation"><div class="wrap" id="nav"></div></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+var KEY='aylgrant.v1';
+var NF=new Intl.NumberFormat('ru-RU');
+function fmt(n){return NF.format(Math.round(n||0)).replace(/ /g,' ')}
+function pct(n){return (Math.round(n*10)/10).toString().replace('.',',')+'%'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+var today=new Date();today.setHours(0,0,0,0);
+function parseD(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function dmy(s){var p=s.split('-');return p[2]+'.'+p[1]+'.'+p[0]}
+function daysBetween(a,b){return Math.round((a-b)/86400000)}
+function todayDMY(){var d=today;return ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear()}
+
+/* ---------- icons (Lucide-style) ---------- */
+function ico(p){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'}
+var I={
+  grants:ico('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>'),
+  builder:ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
+  guides:ico('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'),
+  search:ico('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
+  check:ico('<path d="M20 6 9 17l-5-5"/>'),
+  chev:ico('<path d="m6 9 6 6 6-6"/>'),
+  down:ico('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>'),
+  copy:ico('<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'),
+  warn:ico('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
+  users:ico('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+  coins:ico('<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>'),
+  list:ico('<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'),
+  calc:ico('<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>')
+};
+
+/* ---------- strings ---------- */
+var L={ky:{
+tag:'Айыл өнүгүүсү үчүн гранттар',
+t_grants:'Гранттар',t_builder:'Конструктор',t_guides:'Гайды',
+demo:'Гранттардын маалыматы мисал катары берилген. Мөөнөттөрдү жана шарттарды донордун расмий баракчасынан текшерип алыңыз.',
+search:'Грантты издөө',
+c_all:'Баары',c_water:'Суу',c_health:'Саламаттык (ФАП)',c_agri:'Айыл чарба',c_sport:'Спорт жана жаштар',c_women:'Аялдардын демилгеси',c_infra:'Инфраструктура',
+s_all:'Баары',s_active:'Активдүү',s_upcoming:'Жакында ачылат',
+amount:'Сумма',cofin:'Тең каржылоо',minPct:function(p){return 'Мин. '+p+'%'},som:'сом',deadline:'Мөөнөтү',
+left:function(n){return 'Калды '+n+' күн'},lastDay:'Бүгүн акыркы күн',opensOn:function(d){return d+' ачылат'},
+view:'Деталдуу көрүү',hide:'Жашыруу',apply:'Иштеп чыгуу',reqDocs:'Керектүү документтер',none:'Эч нерсе табылган жок. Издөөнү же чыпкаларды өзгөртүп көрүңүз.',
+step:'Кадам',st1:'Негизги маалымат',st2:'Көйгөй жана таасир',st3:'Каржылоо жана тең каржылоо',st4:'График жана туруктуулук',st5:'Карап чыгуу жана жүктөө',
+f_grant:'Грант программасы',f_region:'Облус',f_district:'Район',f_village:'Айыл',f_org:'Жергиликтүү уюм',f_name:'Аты-жөнү',f_phone:'Телефон',f_pos:'Кызматы',
+ph_district:'мис.: Кара-Суу району',ph_village:'мис.: Гайрат',ph_org:'мис.: Гайрат АӨК',ph_name:'Аты-жөнүңүз',ph_phone:'+996 ___ ___ ___',
+useOrg:function(v){return '«'+v+' АӨК» деп жазуу'},orgHint:'Айылдык өнүктүрүү комитети (АӨК) же айыл өкмөт',
+grantInfo:function(max,co,dl){return 'Эң көп: '+max+' сом · Тең каржылоо: мин. '+co+'% · Мөөнөтү: '+dl},
+saved:'Долбоор телефондо автоматтык түрдө сакталат.',
+r_osh:'Ош областы',r_batken:'Баткен областы',r_jalal:'Жалал-Абад областы',r_naryn:'Нарын областы',r_issyk:'Ысык-Көл областы',r_talas:'Талас областы',r_chui:'Чүй областы',
+p_chair:'АӨК төрагасы',p_member:'АӨК мүчөсү',p_head:'Айыл өкмөт башчысы',p_other:'Башка',
+k_water:'Ичүүчү суу',k_fap:'ФАП',k_irr:'Сугат каналы',k_hall:'Спорт зал',k_kitchen:'Мектеп ашканасы',
+f_cat:'Көйгөйдүн түрү',f_res:'Айылдын тургундары',f_women:'Аялдар',f_child:'Балдар',f_vuln:'Аз камсыз үй-бүлөлөр',
+f_title:'Долбоордун аталышы',f_problem:'Көйгөйдүн сүрөттөлүшү',tplTitle:'Даяр үлгүлөр',tplHint:'Үлгүнү басыңыз, текст төмөнкү талаага кошулат. Сандарды өз айылыңызга ылайыктап өзгөртүңүз.',tplN:'Үлгү',
+f_solution:'Эмне кылабыз (кыскача)',ph_solution:'мис.: 3 км жаңы суу түтүгүн тартабыз, 2 суу чыгаруучу жайды орнотобуз.',
+defTitle:function(c,v){return '«'+c+'» долбоору — '+v+' айылы'},chars:function(n){return n+' белги'},
+f_total:'Долбоордун жалпы суммасы',f_gr:'Сурануучу грант суммасы',f_local:'Айыл өкмөттүн салымы (тең каржылоо)',f_comm:'Элдин жана ыктыярчылардын салымы (акча жана эмгек)',
+autofill:'Минималдуу тең каржылоо менен бөлүштүрүү',autoHint:'Жалпы сумманы жазып, бул баскычты басыңыз: сумма грант талабына ылайык бөлүнөт. Андан кийин өзгөртсөңүз болот.',
+lg_grant:'Грант',lg_local:'Айыл өкмөт',lg_comm:'Эл жана ыктыярчылар',cofinLbl:'тең каржылоо',
+ck_sum_ok:function(s){return 'Суммалар дал келет: '+s+' сом'},ck_sum_bad:function(d,over){return 'Суммалар дал келбейт. '+(over?'Ашык':'Жетишпейт')+': '+d+' сом'},ck_sum_none:'Жалпы сумманы жазыңыз',
+ck_co_ok:function(p,m){return 'Тең каржылоо '+p+'. Талап (мин. '+m+'%) аткарылды'},ck_co_bad:function(p,m,n){return 'Тең каржылоо '+p+', талап: мин. '+m+'%. Дагы '+n+' сом кошуу керек'},
+ck_max_ok:function(m){return 'Грант суммасы лимиттин ичинде (эң көп '+m+' сом)'},ck_max_bad:function(m){return 'Грант суммасы лимиттен ашып кетти (эң көп '+m+' сом)'},ck_min_bad:function(m){return 'Грант суммасы минимумдан аз ('+m+' сом)'},
+f_dur:'Долбоордун узактыгы',months:function(n){return n+' ай'},f_ms:'Негизги этаптар',
+ms1:'Материалдарды сатып алуу',ms2:'Курулуш жана монтаж иштери',ms3:'Кабыл алуу жана текшерүү',ms4:'Айыл өкмөттүн менчигине өткөрүү',
+f_maint:'Долбоор бүткөндөн кийин тейлөө',mt_balance:'Айыл өкмөттүн балансына өткөрүү',mt_fee:'Тейлөө үчүн акы жыйноо (суу ичүүчүлөр комитети аркылуу)',mt_budget:'Жыл сайын жергиликтүү бюджеттен тейлөөгө каражат бөлүү',mt_vol:'АӨК жана элдин ыктыярдуу эмгеги менен тейлөө',
+f_note:'Кошумча маалымат (милдеттүү эмес)',per:function(a,b){return a===b?a+'-ай':a+'–'+b+'-айлар'},
+passport:'Долбоордун паспорти',dl_docx:'Word форматында жүктөө (.docx)',dl_pdf:'PDF паспорт жүктөө',copyTxt:'Текстти көчүрүү',copied:'Текст көчүрүлдү',
+dlHint:'Эгер файл жүктөлбөсө, «Текстти көчүрүү» баскычын басып, текстти Word же башка редакторго коюңуз.',
+preparing:'Документ даярдалууда…',done:'Файл даярдалды',libFail:'Китепкана жүктөлгөн жок. Интернетти текшерип, кайра аракет кылыңыз.',
+ready:'Заявка даяр. Документти жүктөсөңүз болот.',notReady:'Жүктөөдөн мурун төмөнкүлөрдү толуктаңыз',go:'Өтүү',
+reset:'Жаңы заявка баштоо',resetAsk:'Киргизилген бардык маалымат өчүрүлөт. Улантасызбы?',yes:'Ооба, өчүр',no:'Жок',back:'Артка',next:'Кийинки',
+req:'Бул талаа милдеттүү',phoneBad:'Телефон номерин толук жазыңыз',numReq:'Санды жазыңыз',probShort:'Кеминде 30 белги жазыңыз',
+e_calc:'Суммалар дал келиши керек: грант + айыл өкмөт + эл = жалпы сумма',
+unit_p:'адам',
+place:function(v,d,r){return [v?v+' айылы':'',d,r].filter(Boolean).join(', ')},
+d_title:'ГРАНТТЫК ЗАЯВКА',d_project:'Долбоор',d_applicant:'Арыздануучу',d_program:'Грант программасы',d_funder:'Донор',d_place:'Жайгашкан жери',d_date:'Түзүлгөн күнү',
+d_s1:'1. Жалпы маалымат',d_s2:'2. Көйгөйдүн сүрөттөлүшү жана социалдык таасир',d_s3:'3. Долбоордун максаты жана иш-чаралар',d_s4:'4. Бюджет жана тең каржылоо',d_s5:'5. Ишке ашыруу графиги',d_s6:'6. Туруктуулук жана тейлөө пландары',d_s7:'7. Тиркемелер (документтердин тизмеси)',
+d_contact:'Байланыш',d_dur:'Узактыгы',d_cat:'Долбоордун багыты',d_benef:'Пайда алуучулар',d_source:'Каржылоо булагы',d_amount:'Сумма (сом)',d_share:'Үлүшү',d_total:'Жалпы',d_stage:'Этап',d_period:'Мөөнөтү',
+d_coOk:function(p,m){return 'Тең каржылоонун үлүшү '+p+' түзөт, бул донордун талабына ('+m+'%) шайкеш келет.'},d_coBad:function(p,m){return 'Тең каржылоонун үлүшү '+p+' түзөт. Донордун талабы: мин. '+m+'%.'},
+d_sign:'Колдор',d_head:'Айыл өкмөт башчысы',d_aok:'АӨК төрагасы',d_date2:'Күнү',d_page:'Бет',
+d_pTitle:'АЙЫЛДЫК ЧОГУЛУШТУН ПРОТОКОЛУ',d_pNo:'№',d_pPlace:'Өтүү жери',d_pAtt:'Катышкандар',d_pChair:'Төрага',d_pSec:'Катчы',d_pAgenda:'КҮН ТАРТИБИ',d_pHeard:'УГУЛДУ',d_pDecided:'ЧЕЧИЛДИ',d_pVote:'Добуш берүүнүн жыйынтыгы',d_pFor:'тарапта',d_pAgainst:'каршы',d_pAbs:'калыс',d_pNote:'Бул жалпы үлгү. Донордун жана айыл өкмөттүн талаптарына ылайыкташтырыңыз.',
+g1_t:'Айылдык чогулушту кантип өткөрүү керек?',g2_t:'Тең каржылоону (софинансирование) кантип эсептөө керек?',g3_t:'Документтердин текшерүү тизмеси',g4_t:'Смета жана закупка түзүү',
+g1_steps:['Күн тартибин даярдаңыз: айылдын негизги маселелери жана сунуш кылынган долбоорлор.','Чогулуштун күнүн жана ордун 7–10 күн мурун жарыялаңыз: мектеп же айыл өкмөттүн такталары, айылдык чат топтору.','Катышуучуларды каттаңыз. Аялдар, жаштар, аксакалдар жана аз камсыз үй-бүлөлөр да чакырылсын. Катышуу тизмесине кол койдуруңуз.','Артыкчылыктарды ачык добуш берүү менен тандаңыз. Добуштарды санап, жыйынтыкты жазып коюңуз.','Протокол жүргүзүңүз: ким катышты, эмне талкууланды, эмне чечилди, добуш саны.','Протоколго төрага менен катчы кол коёт. Катышуу тизмесин тиркеңиз, чогулуштан сүрөт тартып коюңуз.'],
+g1_note:'Чогулуштун кворуму жана протоколдун формасы боюнча талаптарды айыл өкмөттөн жана донордун чакырыгынан текшерип алыңыз.',g1_btn:'Протокол үлгүсүн жүктөө (.docx)',
+g2_p1:'Тең каржылоо — долбоордун жалпы наркынын донор тарабынан берилбеген бөлүгү. Аны айыл өкмөт (жергиликтүү бюджет), эл жана ыктыярчылар (акча, материал, эмгек) бирге жабат.',
+g2_parts:['Донор гранты — донор төлөгөн бөлүк.','Айыл өкмөттүн салымы — жергиликтүү бюджеттен бөлүнгөн каражат.','Элдин салымы — тургундардын акчасы, материалы жана ыктыярдуу эмгеги (эмгекти сомго чегерүү).'],
+g2_formula:'Тең каржылоо % = (айыл өкмөттүн салымы + элдин салымы) ÷ жалпы сумма × 100',
+g2_ex:'Мисал: жалпы сумма 2 000 000 сом, талап 30%. Тең каржылоо кеминде 600 000 сом болушу керек. Мисалы, айыл өкмөт 400 000 + эл 200 000. Грант 1 400 000 сом.',
+g2_bar:'Мисал катары берилген бөлүштүрүү: донор 39,6% жана жергиликтүү тарап 60,4%. Ар бир донордун талабы өзүнчө.',g2_btn:'Эсептегичти ачуу',
+g3_intro:'Бардык документтерди даярдап, белгилеп барыңыз. Белгилер телефондо сакталат.',
+g3_items:{protocol:'Айылдык чогулуштун протоколу',budget:'Сметалык эсеп',land:'Жер участогуна менчик күбөлүгү же укук берүүчү документ',guarantee:'Айыл өкмөттүн кепилдик каты',reg:'АӨК катталгандыгы жөнүндө документ',photos:'Азыркы абалдын сүрөттөрү',quotes:'3 жеткирүүчүдөн баа сунуштары'},
+g4_steps:['Керектүү материалдардын жана иштердин тизмесин түзүңүз (көлөмү менен).','Кеминде 3 жеткирүүчүдөн баа сунушун алыңыз. Баалар Ош жана Баткен базарларындагы учурдагы баа менен дал келсин.','Ташуу, монтаж жана эмгек чыгымдарын кошуңуз.','Күтүлбөгөн чыгымдарга 5–10% запас коюңуз.','Ар бир сатып алууну сметага кошуп, чек жана накладныйларды сактаңыз.'],
+g4_th:['Материал','Бирдик','Болжолдуу баа, сом'],g4_warn:'Бул ориентир үчүн мисал баалар. Сметага жергиликтүү жеткирүүчүлөрдүн акыркы баасын жазыңыз.',
+g4_rows:[['Цемент М400 (50 кг баштык)','баштык','480–600'],['ПЭ суу түтүгү Ø63','метр','150–260'],['ПЭ суу түтүгү Ø110','метр','400–700'],['Терең сордургуч насос (3–5 кВт)','даана','45 000–120 000'],['Кум же шагыл','м³','800–1 500']]
+},
+ru:{
+tag:'Гранты для развития села',
+t_grants:'Гранты',t_builder:'Конструктор',t_guides:'Гайды',
+demo:'Данные о грантах приведены как пример. Сроки и условия проверяйте на официальной странице донора.',
+search:'Поиск гранта',
+c_all:'Все',c_water:'Вода',c_health:'Здоровье (ФАП)',c_agri:'Сельское хозяйство',c_sport:'Спорт и молодёжь',c_women:'Женские инициативы',c_infra:'Инфраструктура',
+s_all:'Все',s_active:'Активные',s_upcoming:'Скоро откроются',
+amount:'Сумма',cofin:'Софинансирование',minPct:function(p){return 'Мин. '+p+'%'},som:'сом',deadline:'Срок',
+left:function(n){return 'Осталось '+n+' дн.'},lastDay:'Сегодня последний день',opensOn:function(d){return 'Откроется '+d},
+view:'Подробнее',hide:'Скрыть',apply:'Подготовить заявку',reqDocs:'Необходимые документы',none:'Ничего не найдено. Измените поиск или фильтры.',
+step:'Шаг',st1:'Основные данные',st2:'Проблема и эффект',st3:'Финансы и софинансирование',st4:'График и устойчивость',st5:'Просмотр и скачивание',
+f_grant:'Грантовая программа',f_region:'Область',f_district:'Район',f_village:'Село',f_org:'Местная организация',f_name:'ФИО',f_phone:'Телефон',f_pos:'Должность',
+ph_district:'напр.: Кара-Суйский район',ph_village:'напр.: Гайрат',ph_org:'напр.: Гайрат АӨК',ph_name:'Ваше имя',ph_phone:'+996 ___ ___ ___',
+useOrg:function(v){return 'Записать «'+v+' АӨК»'},orgHint:'Комитет развития села (АӨК) или айыл окмоту',
+grantInfo:function(max,co,dl){return 'До '+max+' сом · Софинансирование: от '+co+'% · Срок: '+dl},
+saved:'Черновик автоматически сохраняется на этом устройстве.',
+r_osh:'Ошская область',r_batken:'Баткенская область',r_jalal:'Джалал-Абадская область',r_naryn:'Нарынская область',r_issyk:'Иссык-Кульская область',r_talas:'Таласская область',r_chui:'Чуйская область',
+p_chair:'Председатель АӨК',p_member:'Член АӨК',p_head:'Глава айыл окмоту',p_other:'Другое',
+k_water:'Питьевая вода',k_fap:'ФАП',k_irr:'Оросительный канал',k_hall:'Спортзал',k_kitchen:'Школьная столовая',
+f_cat:'Тип проблемы',f_res:'Жителей в селе',f_women:'Женщины',f_child:'Дети',f_vuln:'Малообеспеченные семьи',
+f_title:'Название проекта',f_problem:'Описание проблемы',tplTitle:'Готовые шаблоны',tplHint:'Нажмите на шаблон, и текст добавится в поле ниже. Исправьте цифры под ваше село.',tplN:'Шаблон',
+f_solution:'Что мы сделаем (кратко)',ph_solution:'напр.: проложим 3 км нового водопровода, установим 2 водоразборные колонки.',
+defTitle:function(c,v){return 'Проект «'+c+'» — село '+v},chars:function(n){return n+' симв.'},
+f_total:'Общая стоимость проекта',f_gr:'Запрашиваемая сумма гранта',f_local:'Взнос айыл окмоту (софинансирование)',f_comm:'Взнос жителей и волонтёров (деньги и труд)',
+autofill:'Распределить по минимальному софинансированию',autoHint:'Введите общую сумму и нажмите кнопку: суммы разделятся по требованию гранта. Потом можно изменить.',
+lg_grant:'Грант',lg_local:'Айыл окмоту',lg_comm:'Жители и волонтёры',cofinLbl:'софинансир.',
+ck_sum_ok:function(s){return 'Суммы сходятся: '+s+' сом'},ck_sum_bad:function(d,over){return 'Суммы не сходятся. '+(over?'Лишние':'Не хватает')+': '+d+' сом'},ck_sum_none:'Введите общую сумму',
+ck_co_ok:function(p,m){return 'Софинансирование '+p+'. Требование (мин. '+m+'%) выполнено'},ck_co_bad:function(p,m,n){return 'Софинансирование '+p+', требуется мин. '+m+'%. Нужно добавить ещё '+n+' сом'},
+ck_max_ok:function(m){return 'Сумма гранта в пределах лимита (до '+m+' сом)'},ck_max_bad:function(m){return 'Сумма гранта превышает лимит (до '+m+' сом)'},ck_min_bad:function(m){return 'Сумма гранта меньше минимума ('+m+' сом)'},
+f_dur:'Срок реализации',months:function(n){return n+' мес.'},f_ms:'Основные этапы',
+ms1:'Закупка материалов',ms2:'Строительство и монтаж',ms3:'Приёмка и проверка',ms4:'Передача в муниципальную собственность',
+f_maint:'Обслуживание после завершения',mt_balance:'Передача на баланс айыл окмоту',mt_fee:'Сбор средств за воду через комитет водопользователей',mt_budget:'Ежегодные расходы на обслуживание из местного бюджета',mt_vol:'Обслуживание силами АӨК и добровольным трудом жителей',
+f_note:'Дополнительно (необязательно)',per:function(a,b){return a===b?'месяц '+a:'месяцы '+a+'–'+b},
+passport:'Паспорт проекта',dl_docx:'Скачать в Word (.docx)',dl_pdf:'Скачать PDF-паспорт',copyTxt:'Скопировать текст',copied:'Текст скопирован',
+dlHint:'Если файл не скачивается, нажмите «Скопировать текст» и вставьте текст в Word или другой редактор.',
+preparing:'Готовим документ…',done:'Файл готов',libFail:'Не удалось загрузить библиотеку. Проверьте интернет и повторите.',
+ready:'Заявка готова. Можно скачивать документ.',notReady:'Перед скачиванием дополните',go:'Перейти',
+reset:'Начать новую заявку',resetAsk:'Все введённые данные будут удалены. Продолжить?',yes:'Да, удалить',no:'Нет',back:'Назад',next:'Далее',
+req:'Обязательное поле',phoneBad:'Введите номер телефона полностью',numReq:'Введите число',probShort:'Напишите не меньше 30 символов',
+e_calc:'Суммы должны сходиться: грант + айыл окмоту + жители = общая стоимость',
+unit_p:'чел.',
+place:function(v,d,r){return [v?'с. '+v:'',d,r].filter(Boolean).join(', ')},
+d_title:'ГРАНТОВАЯ ЗАЯВКА',d_project:'Проект',d_applicant:'Заявитель',d_program:'Грантовая программа',d_funder:'Донор',d_place:'Место реализации',d_date:'Дата составления',
+d_s1:'1. Общая информация',d_s2:'2. Описание проблемы и социальный эффект',d_s3:'3. Цель проекта и мероприятия',d_s4:'4. Бюджет и софинансирование',d_s5:'5. График реализации',d_s6:'6. Устойчивость и обслуживание',d_s7:'7. Приложения (перечень документов)',
+d_contact:'Контактное лицо',d_dur:'Срок реализации',d_cat:'Направление проекта',d_benef:'Благополучатели',d_source:'Источник финансирования',d_amount:'Сумма (сом)',d_share:'Доля',d_total:'Итого',d_stage:'Этап',d_period:'Срок',
+d_coOk:function(p,m){return 'Доля софинансирования составляет '+p+', что соответствует требованию донора ('+m+'%).'},d_coBad:function(p,m){return 'Доля софинансирования составляет '+p+'. Требование донора: не менее '+m+'%.'},
+d_sign:'Подписи',d_head:'Глава айыл окмоту',d_aok:'Председатель АӨК',d_date2:'Дата',d_page:'Стр.',
+d_pTitle:'ПРОТОКОЛ СЕЛЬСКОГО СХОДА',d_pNo:'№',d_pPlace:'Место проведения',d_pAtt:'Присутствовали',d_pChair:'Председатель',d_pSec:'Секретарь',d_pAgenda:'ПОВЕСТКА ДНЯ',d_pHeard:'СЛУШАЛИ',d_pDecided:'РЕШИЛИ',d_pVote:'Результаты голосования',d_pFor:'за',d_pAgainst:'против',d_pAbs:'воздержались',d_pNote:'Это общий шаблон. Адаптируйте его под требования донора и айыл окмоту.',
+g1_t:'Как провести сельский сход?',g2_t:'Как рассчитать софинансирование?',g3_t:'Чек-лист документов',g4_t:'Составление сметы и закупки',
+g1_steps:['Подготовьте повестку: главные проблемы села и предлагаемые проекты.','Объявите дату и место за 7–10 дней: доски объявлений школы или айыл окмоту, сельские чаты.','Зарегистрируйте участников. Пригласите женщин, молодёжь, аксакалов и малообеспеченные семьи. Соберите подписи в списке участников.','Выберите приоритеты открытым голосованием. Подсчитайте голоса и запишите итог.','Ведите протокол: кто присутствовал, что обсуждали, что решили, сколько голосов.','Протокол подписывают председатель и секретарь. Приложите список участников и сфотографируйте сход.'],
+g1_note:'Требования к кворуму и форме протокола уточните в айыл окмоту и в объявлении донора.',g1_btn:'Скачать шаблон протокола (.docx)',
+g2_p1:'Софинансирование — часть стоимости проекта, которую не оплачивает донор. Её покрывают айыл окмоту (местный бюджет), жители и волонтёры (деньги, материалы, труд).',
+g2_parts:['Грант донора — часть, которую оплачивает донор.','Взнос айыл окмоту — средства местного бюджета.','Взнос жителей — деньги, материалы и добровольный труд (труд оценивается в сомах).'],
+g2_formula:'Софинансирование % = (взнос айыл окмоту + взнос жителей) ÷ общая сумма × 100',
+g2_ex:'Пример: общая сумма 2 000 000 сом, требование 30%. Софинансирование должно быть не меньше 600 000 сом. Например, айыл окмоту 400 000 + жители 200 000. Грант 1 400 000 сом.',
+g2_bar:'Пример распределения: донор 39,6% и местная сторона 60,4%. Требования каждого донора свои.',g2_btn:'Открыть калькулятор',
+g3_intro:'Подготовьте все документы и отмечайте их. Отметки сохраняются на телефоне.',
+g3_items:{protocol:'Протокол сельского схода',budget:'Сметный расчёт',land:'Свидетельство о праве на земельный участок',guarantee:'Гарантийное письмо айыл окмоту',reg:'Документ о регистрации АӨК',photos:'Фотографии текущего состояния',quotes:'Ценовые предложения от 3 поставщиков'},
+g4_steps:['Составьте перечень материалов и работ с объёмами.','Получите ценовые предложения минимум от 3 поставщиков. Цены должны совпадать с текущими на рынках Оша и Баткена.','Добавьте доставку, монтаж и стоимость труда.','Заложите запас 5–10% на непредвиденные расходы.','Включайте каждую закупку в смету, храните чеки и накладные.'],
+g4_th:['Материал','Единица','Ориентир, сом'],g4_warn:'Это примерные цены для ориентира. В смету вносите актуальные цены местных поставщиков.',
+g4_rows:[['Цемент М400 (мешок 50 кг)','мешок','480–600'],['Труба ПЭ для воды Ø63','метр','150–260'],['Труба ПЭ для воды Ø110','метр','400–700'],['Глубинный насос (3–5 кВт)','шт.','45 000–120 000'],['Песок или щебень','м³','800–1 500']]
+}};
+
+var TPL={
+water:[
+ {ky:'Айылыбызда таза суу түтүктөрү 1980-жылы курулуп, эскирип бүткөн. 500 түтүн сууну ачык арыктан ичип, оорулар көбөйүүдө.',ru:'Водопровод в нашем селе построен в 1980 году и полностью изношен. 500 дворов пьют воду из открытых арыков, болезней становится больше.'},
+ {ky:'Суу түтүгү бат-баттан бузулуп, айрым көчөлөргө суу күнүнө бир нече саат гана келет. Айылдын төмөнкү бөлүгү таза суу ичүүгө мүмкүнчүлүк албай жатат.',ru:'Водопровод часто выходит из строя, на некоторые улицы вода поступает лишь несколько часов в день. Жители нижней части села не имеют доступа к чистой воде.'}],
+fap:[
+ {ky:'Айылдагы ФАПтын имараты эскирип, чатыры өткөрүп, жылытуу системасы иштебейт. Кышында бейтаптарды кабыл алуу кыйындап, оорулуулар алыскы борборго барууга аргасыз.',ru:'Здание ФАП в нашем селе обветшало, крыша протекает, отопление не работает. Зимой приём пациентов затруднён, больные вынуждены ехать в далёкий центр.'},
+ {ky:'ФАПта медициналык жабдуулар жетишсиз, ошондуктан кош бойлуу аялдарга жана балдарга алгачкы жардам толук көрсөтүлбөйт.',ru:'В ФАП не хватает медицинского оборудования, поэтому беременным женщинам и детям не оказывается полноценная первичная помощь.'}],
+irr:[
+ {ky:'Сугат каналынын жоктугунан суу 5 саатта араң жетет. Бул түшүмдүүлүктү 40% төмөндөтөт.',ru:'Из-за отсутствия оросительного канала вода доходит лишь за 5 часов. Это снижает урожайность на 40%.'},
+ {ky:'Сугат каналы эскирип, көп жерде суу жерге сиңип кетет. Айыл чарба жерлеринин бир бөлүгү кургакчылыктан улам айдалбай калууда.',ru:'Оросительный канал изношен, во многих местах вода уходит в землю. Часть сельхозугодий осталась незасеянной из-за нехватки воды.'}],
+hall:[
+ {ky:'Айылдагы жаштар жана балдар үчүн спорт залы жок. Балдар көчөдө же шарты жок жерлерде машыгууга аргасыз.',ru:'В селе нет спортзала для молодёжи и детей. Дети вынуждены заниматься на улице или в неприспособленных помещениях.'},
+ {ky:'Мектептеги спорт залдын чатыры жана полу бузулган, жылытуу иштебейт. Ошондуктан кышында сабак жана спорт секциялары өтпөйт.',ru:'В школьном спортзале разрушены крыша и пол, не работает отопление. Поэтому зимой не проходят уроки и спортивные секции.'}],
+kitchen:[
+ {ky:'Мектепте ашкана жок, окуучулар ысык тамакка жетпей жатат. Азыркы бөлмө санитардык талаптарга жооп бербейт.',ru:'В школе нет столовой, ученики не получают горячее питание. Нынешнее помещение не отвечает санитарным требованиям.'},
+ {ky:'Ашканадагы жабдуулар эскирип, суу жана канализация иштебейт. Балдардын тамактануусун уюштуруу кыйын.',ru:'Оборудование столовой изношено, вода и канализация не работают. Организовать питание детей трудно.'}]
+};
+var CATKEYS=['water','fap','irr','hall','kitchen'];
+
+/* ---------- demo grant registry ---------- */
+var GRANTS=[
+{id:'grant-gn-01',cat:'infra',min:100000,max:1500000,co:30,deadline:'2026-12-31',
+ title:{ky:'Good Neighbors IRDP Phase 2 — Сервистерди жана Инфраструктураны өнүктүрүү гранты',ru:'Good Neighbors IRDP Phase 2 — грант на развитие сервисов и инфраструктуры'},
+ funder:{ky:'Good Neighbors Kyrgyzstan жана KOICA',ru:'Good Neighbors Kyrgyzstan и KOICA'},
+ desc:{ky:'Айылдагы мектеп, ФАП, таза суу жана сугат инфраструктурасын жакшыртууга арналган чакан гранттар.',ru:'Малые гранты на улучшение школ, ФАП, питьевой воды и ирригации в селах.'},
+ docs:{ky:['Айылдык чогулуштун протоколу','Айыл өкмөттүн кепилдик каты','Сметалык эсеп'],ru:['Протокол сельского схода','Гарантийное письмо айыл окмоту','Сметный расчёт']}},
+{id:'grant-ko-01',cat:'health',min:200000,max:2500000,co:35,deadline:'2027-01-09',
+ title:{ky:'KOICA Жамааттык өнүгүү фонду',ru:'Фонд развития сообществ KOICA'},
+ funder:{ky:'KOICA',ru:'KOICA'},
+ desc:{ky:'ФАПтарды оңдоо жана жабдуу, айыл тургундарынын саламаттыгын сактоого багытталган долбоорлор.',ru:'Проекты по ремонту и оснащению ФАП и укреплению здоровья жителей сёл.'},
+ docs:{ky:['Айылдык чогулуштун протоколу','Айыл өкмөттүн кепилдик каты','Сметалык эсеп','Имаратка укук берүүчү документ'],ru:['Протокол сельского схода','Гарантийное письмо айыл окмоту','Сметный расчёт','Документ на право пользования зданием']}},
+{id:'grant-mf-01',cat:'agri',min:300000,max:3000000,co:20,deadline:'2027-02-15',
+ title:{ky:'КР Финансы министрлиги: Стимулдөөчү грант',ru:'Минфин КР: Стимулирующий грант'},
+ funder:{ky:'Кыргыз Республикасынын Финансы министрлиги',ru:'Министерство финансов Кыргызской Республики'},
+ desc:{ky:'Айыл өкмөттөрдүн сугат, айыл чарба жана жергиликтүү инфраструктура долбоорлоруна стимулдоочу каражат.',ru:'Стимулирующие средства для проектов айыл окмоту по ирригации, сельскому хозяйству и местной инфраструктуре.'},
+ docs:{ky:['Айылдык чогулуштун протоколу','Сметалык эсеп','Жер участогуна укук берүүчү документ','Жергиликтүү бюджеттен салым тууралуу чечим'],ru:['Протокол сельского схода','Сметный расчёт','Документ на земельный участок','Решение о взносе из местного бюджета']}},
+{id:'grant-wt-01',cat:'water',min:300000,max:2000000,co:40,deadline:'2027-02-28',
+ title:{ky:'Таза суу: айылдык суу түтүктөрүн жаңылоо программасы',ru:'Чистая вода: программа обновления сельских водопроводов'},
+ funder:{ky:'Өнүктүрүү фонду (мисал)',ru:'Фонд развития (пример)'},
+ desc:{ky:'Эскирген суу түтүктөрүн алмаштыруу, суу чыгаруучу жайларды жана насостарды орнотуу.',ru:'Замена изношенных водопроводов, установка водоразборных колонок и насосов.'},
+ docs:{ky:['Айылдык чогулуштун протоколу','Сметалык эсеп','Суу булагынын документтери','Айыл өкмөттүн кепилдик каты'],ru:['Протокол сельского схода','Сметный расчёт','Документы на источник воды','Гарантийное письмо айыл окмоту']}},
+{id:'grant-un-01',cat:'women',min:100000,max:800000,co:25,deadline:'2027-03-10',
+ title:{ky:'БУУӨП (ПРООН) Чакан гранттар',ru:'ПРООН Малые гранты'},
+ funder:{ky:'БУУӨП (ПРООН)',ru:'ПРООН'},
+ desc:{ky:'Аялдардын топтору жана жамааттык уюмдар жүргүзгөн чакан демилгелерге грант.',ru:'Гранты на небольшие инициативы женских групп и общественных организаций.'},
+ docs:{ky:['Топтун мүчөлөрүнүн тизмеси','Сметалык эсеп','Уюмдун катталгандыгы жөнүндө документ'],ru:['Список членов группы','Сметный расчёт','Документ о регистрации организации']}},
+{id:'grant-sp-01',cat:'sport',min:100000,max:600000,co:15,deadline:'2027-04-01',opens:'2027-01-10',
+ title:{ky:'Жаштар жана спорт чакан гранты',ru:'Малый грант «Молодёжь и спорт»'},
+ funder:{ky:'Өнүктүрүү фонду (мисал)',ru:'Фонд развития (пример)'},
+ desc:{ky:'Спорт залдарын жана аянтчаларды оңдоо, спорттук жабдуулар жана жаштар секциялары.',ru:'Ремонт спортзалов и площадок, спортивный инвентарь и молодёжные секции.'},
+ docs:{ky:['Айылдык чогулуштун протоколу','Сметалык эсеп','Айыл өкмөттүн кепилдик каты'],ru:['Протокол сельского схода','Сметный расчёт','Гарантийное письмо айыл окмоту']}}
+];
+var CATS=['all','water','health','agri','sport','women','infra'];
+
+/* ---------- state ---------- */
+var TABS=['grants','builder','guides'];
+function defDraft(){return {grantId:'grant-gn-01',region:'osh',district:'',village:'',org:'',name:'',phone:'',position:'chair',category:'water',residents:'',women:'',children:'',vulnerable:'',title:'',problem:'',solution:'',total:'',grant:'',local:'',community:'',duration:3,milestones:[true,true,true,true],maintenance:'balance',note:''}}
+var S={lang:'ky',tab:'grants',step:1,dir:'fwd',filter:{q:'',cat:'all',status:'all'},open:{},checks:{},draft:defDraft()};
+(function load(){try{var r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){if(r.lang)S.lang=r.lang;if(r.step)S.step=Math.min(5,Math.max(1,r.step));if(r.checks)S.checks=r.checks;if(r.draft)S.draft=Object.assign(defDraft(),r.draft)}}catch(e){}})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify({lang:S.lang,step:S.step,checks:S.checks,draft:S.draft}))}catch(e){}}
+var h0=(location.hash||'').slice(1);if(TABS.indexOf(h0)>=0)S.tab=h0;
+
+function t(k){var d=L[S.lang]||L.ky;var v=d[k];if(v===undefined)v=L.ky[k];if(typeof v==='function')return v.apply(null,Array.prototype.slice.call(arguments,1));return v}
+function tr(o){return o[S.lang]||o.ky}
+function GR(){for(var i=0;i<GRANTS.length;i++)if(GRANTS[i].id===S.draft.grantId)return GRANTS[i];return GRANTS[0]}
+function grantStatus(g){var d=parseD(g.deadline),o=g.opens?parseD(g.opens):null,left=daysBetween(d,today);if(left<0)return {s:'closed',left:left};if(o&&o>today)return {s:'upcoming',left:left};return {s:'active',left:left}}
+
+/* ---------- calculations ---------- */
+function calc(){
+  var d=S.draft,g=GR(),total=+d.total||0,gr=+d.grant||0,lo=+d.local||0,cm=+d.community||0;
+  var sum=gr+lo+cm,diff=total-sum,coAmt=lo+cm,coPct=total?coAmt/total*100:0;
+  return {total:total,gr:gr,lo:lo,cm:cm,sum:sum,diff:diff,coAmt:coAmt,coPct:coPct,
+    okSum:total>0&&Math.abs(diff)<1,okCo:total>0&&coPct+1e-9>=g.co,okMax:gr<=g.max,okMin:gr===0||gr>=g.min,
+    need:Math.max(0,Math.ceil(total*g.co/100-coAmt))};
+}
+function schedule(){
+  var d=S.draft,dur=+d.duration||1,names=[];
+  for(var i=0;i<4;i++)if(d.milestones[i])names.push(t('ms'+(i+1)));
+  var k=names.length;return names.map(function(n,i){var a=Math.floor(i*dur/k)+1,b=Math.max(a,Math.floor((i+1)*dur/k));return {name:n,from:a,to:b,label:t('per',a,b)}});
+}
+function model(){
+  var d=S.draft,g=GR(),c=calc(),cat=d.category,catName=t('k_'+cat),village=(d.village||'').trim();
+  return {g:g,c:c,village:village,district:(d.district||'').trim(),regionName:t('r_'+d.region),org:(d.org||'').trim(),name:(d.name||'').trim(),phone:(d.phone||'').trim(),posName:t('p_'+d.position),catName:catName,
+    title:(d.title||'').trim()||t('defTitle',catName,village||'…'),problem:(d.problem||'').trim(),solution:(d.solution||'').trim(),
+    res:+d.residents||0,women:+d.women||0,children:+d.children||0,vuln:+d.vulnerable||0,dur:+d.duration||1,sched:schedule(),maint:t('mt_'+d.maintenance),note:(d.note||'').trim(),docs:tr(g.docs),
+    place:t('place',village,(d.district||'').trim(),t('r_'+d.region)),date:todayDMY()};
+}
+function validate(step){
+  var d=S.draft,e=[],digits=(d.phone||'').replace(/\D/g,'').length;
+  if(step===1){
+    if(!d.grantId)e.push({f:'grantId',msg:t('req')});
+    if(!(d.village||'').trim())e.push({f:'village',msg:t('req')});
+    if(!(d.org||'').trim())e.push({f:'org',msg:t('req')});
+    if(!(d.name||'').trim())e.push({f:'name',msg:t('req')});
+    if(digits<9)e.push({f:'phone',msg:t('phoneBad')});
+  }
+  if(step===2){
+    if(!(+d.residents>0))e.push({f:'residents',msg:t('numReq')});
+    if((d.problem||'').trim().length<30)e.push({f:'problem',msg:t('probShort')});
+  }
+  if(step===3){
+    var c=calc();
+    if(!(c.total>0))e.push({f:'total',msg:t('numReq')});
+    if(!(c.gr>0))e.push({f:'grant',msg:t('numReq')});
+    if(c.total>0&&!c.okSum)e.push({f:'calc',msg:t('e_calc')});
+    if(c.total>0&&c.okSum&&!c.okCo)e.push({f:'calc',msg:S.lang==='ky'?'Тең каржылоо тандалган гранттын талабына жетпейт.':'Софинансирование ниже требования выбранного гранта.'});
+    if(c.gr>0&&!c.okMax)e.push({f:'calc',msg:S.lang==='ky'?'Гранттын суммасы уруксат берилген максимумдан жогору.':'Запрашиваемый грант превышает максимальную сумму программы.'});
+    if(c.gr>0&&!c.okMin)e.push({f:'calc',msg:S.lang==='ky'?'Гранттын суммасы минималдуу чектен төмөн.':'Запрашиваемый грант ниже минимальной суммы программы.'});
+  }
+  if(step===2){
+    var res=+d.residents||0,w=+d.women||0,ch=+d.children||0,vul=+d.vulnerable||0;
+    if(w>res)e.push({f:'residents',msg:S.lang==='ky'?'Аялдардын саны тургундардын жалпы санынан көп боло албайт.':'Число женщин не может превышать общее число жителей.'});
+    if(ch>res)e.push({f:'residents',msg:S.lang==='ky'?'Балдардын саны тургундардын жалпы санынан көп боло албайт.':'Число детей не может превышать общее число жителей.'});
+    if(vul>res)e.push({f:'residents',msg:S.lang==='ky'?'Аялуу топтордун саны тургундардын жалпы санынан көп боло албайт.':'Число представителей уязвимых групп не может превышать число жителей.'});
+  }
+  return e;
+}
+
+/* ---------- views: grants ---------- */
+function grantCard(g){
+  var st=grantStatus(g),open=!!S.open[g.id],left=st.left,hot=left<=30;
+  var leftTxt=left===0?t('lastDay'):t('left',left);
+  var topBadges='<span class="badge">'+esc(t('c_'+g.cat))+'</span><span class="badge warn">'+(S.lang==='ky'?'ДЕМО МААЛЫМАТ':'ДЕМО-ДАННЫЕ')+'</span>'+(st.s==='upcoming'?'<span class="badge warn">'+esc(t('opensOn',dmy(g.opens)))+'</span>':'');
+  var more=open?'<div class="more"><p>'+esc(tr(g.desc))+'</p><p class="source-warning">'+(S.lang==='ky'?'Бул программа демонстрация үчүн берилген. Арыз берүүдөн мурда донордун расмий жарыясын, мөөнөтүн жана талаптарын текшериңиз.':'Карточка содержит демонстрационные данные. Перед подачей проверьте официальное объявление донора, сроки, требования и наличие программы.')+'</p><h4>'+esc(t('reqDocs'))+'</h4><ul class="dots">'+tr(g.docs).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>':'';
+  return '<article class="card grant"><div class="g-top">'+topBadges+'</div>'+
+  '<div><h3>'+esc(tr(g.title))+'</h3><p class="funder">'+esc(tr(g.funder))+'</p></div>'+
+  '<dl class="facts"><div><dt>'+esc(t('amount'))+'</dt><dd>'+fmt(g.min)+' – '+fmt(g.max)+' '+esc(t('som'))+'</dd></div><div><dt>'+esc(t('cofin'))+'</dt><dd>'+esc(t('minPct',g.co))+'</dd></div></dl>'+
+  '<div class="deadline-line"><span>'+esc(t('deadline'))+': <strong>'+dmy(g.deadline)+'</strong></span><span class="left">'+esc(leftTxt)+'</span></div>'+
+  more+
+  '<div class="actions"><button type="button" class="btn ghost" data-a="toggle" data-v="'+g.id+'" aria-expanded="'+open+'">'+esc(open?t('hide'):t('view'))+'</button><button type="button" class="btn accent" data-a="apply" data-v="'+g.id+'">'+esc(t('apply'))+'</button></div></article>';
+}
+function grantList(){
+  var f=S.filter,q=f.q.trim().toLowerCase();
+  var list=GRANTS.filter(function(g){
+    var st=grantStatus(g).s;if(st==='closed')return false;
+    if(f.cat!=='all'&&g.cat!==f.cat)return false;
+    if(f.status!=='all'&&st!==f.status)return false;
+    if(q){var hay=(tr(g.title)+' '+tr(g.funder)+' '+tr(g.desc)).toLowerCase();if(hay.indexOf(q)<0)return false}
+    return true;
+  }).sort(function(a,b){return parseD(a.deadline)-parseD(b.deadline)});
+  if(!list.length)return '<div class="card empty">'+esc(t('none'))+'</div>';
+  return list.map(grantCard).join('');
+}
+function viewGrants(){
+  var cats=CATS.map(function(c){return '<button type="button" class="chip" data-a="cat" data-v="'+c+'" aria-pressed="'+(S.filter.cat===c)+'">'+esc(t('c_'+c))+'</button>'}).join('');
+  var sts=['all','active','upcoming'].map(function(c){return '<button type="button" class="chip" data-a="status" data-v="'+c+'" aria-pressed="'+(S.filter.status===c)+'">'+esc(t('s_'+c))+'</button>'}).join('');
+  return '<section class="view" data-view="grants"><div class="view-intro"><span class="demo-label">'+(S.lang==='ky'?'АЙЫЛДАР ҮЧҮН ГРАНТ ПЛАТФОРМАСЫ':'ПЛАТФОРМА ГРАНТОВ ДЛЯ СЁЛ')+'</span><h1>'+(S.lang==='ky'?'Айылдын идеясын долбоорго айлантыңыз':'Превратите идею села в готовый проект')+'</h1><p>'+(S.lang==='ky'?'Гранттарды карап чыгыңыз, талаптарды түшүнүңүз жана арыздын долбоорун кадам сайын даярдаңыз.':'Изучайте грантовые возможности, разбирайтесь в требованиях и пошагово готовьте проектную заявку.')+'</p></div><p class="note">'+esc(t('demo'))+' '+(S.lang==='ky'?'Төмөнкү программалардын маалыматтары үлгү катары берилген.':'Программы ниже — демонстрационные примеры, а не подтверждённые открытые конкурсы.')+'</p>'+
+  '<div class="search">'+I.search+'<input id="q" type="search" autocomplete="off" placeholder="'+esc(t('search'))+'" value="'+esc(S.filter.q)+'" aria-label="'+esc(t('search'))+'"></div>'+
+  '<div class="chips" role="group">'+cats+'</div><div class="chips" role="group">'+sts+'</div><div id="glist" style="display:grid;gap:14px">'+grantList()+'</div></section>';
+}
+
+/* ---------- views: guides ---------- */
+function checkProgress(){var keys=Object.keys(L.ky.g3_items),n=keys.filter(function(k){return S.checks[k]}).length;return {n:n,total:keys.length}}
+function viewGuides(){
+  var steps=function(a){return '<ol class="steps">'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>'};
+  var items=t('g3_items'),keys=Object.keys(items),cp=checkProgress();
+  var g1='<details class="gd" open><summary><span class="gi">'+I.users+'</span><b>'+esc(t('g1_t'))+'</b>'+I.chev.replace('class="ic"','class="ic chev"')+'</summary><div class="body">'+steps(t('g1_steps'))+'<p class="callout">'+esc(t('g1_note'))+'</p><button type="button" class="btn primary" data-a="protocol">'+I.down+esc(t('g1_btn'))+'</button></div></details>';
+  var g2='<details class="gd"><summary><span class="gi">'+I.coins+'</span><b>'+esc(t('g2_t'))+'</b>'+I.chev.replace('class="ic"','class="ic chev"')+'</summary><div class="body"><p>'+esc(t('g2_p1'))+'</p><ul class="dots">'+t('g2_parts').map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><p class="formula">'+esc(t('g2_formula'))+'</p><p>'+esc(t('g2_ex'))+'</p>'+
+    '<div><div class="stack" role="img" aria-label="39,6% / 60,4%"><i style="width:39.6%;background:var(--primary)"></i><i style="width:60.4%;background:var(--accent)"></i></div><div class="dl-row" style="margin:6px 0 0"><span><b>'+esc(t('lg_grant'))+' 39,6%</b></span><span><b>'+esc(t('lg_local'))+' 60,4%</b></span></div><p class="hint" style="margin-top:6px">'+esc(t('g2_bar'))+'</p></div>'+
+    '<button type="button" class="btn soft" data-a="toCalc">'+I.calc+esc(t('g2_btn'))+'</button></div></details>';
+  var g3='<details class="gd"><summary><span class="gi">'+I.list+'</span><b>'+esc(t('g3_t'))+'</b>'+I.chev.replace('class="ic"','class="ic chev"')+'</summary><div class="body"><p>'+esc(t('g3_intro'))+'</p><div><div class="progress-l"><span id="cpl">'+cp.n+' / '+cp.total+'</span></div><div class="bar" style="margin-top:6px"><i id="cpb" style="width:'+(cp.n/cp.total*100)+'%"></i></div></div><div class="chkl">'+
+    keys.map(function(k){return '<label class="chk"><input type="checkbox" data-chk="'+k+'"'+(S.checks[k]?' checked':'')+'><span>'+esc(items[k])+'</span></label>'}).join('')+'</div></div></details>';
+  var th=t('g4_th');
+  var g4='<details class="gd"><summary><span class="gi">'+I.calc+'</span><b>'+esc(t('g4_t'))+'</b>'+I.chev.replace('class="ic"','class="ic chev"')+'</summary><div class="body">'+steps(t('g4_steps'))+
+    '<div class="tbl"><table><thead><tr>'+th.map(function(x){return '<th>'+esc(x)+'</th>'}).join('')+'</tr></thead><tbody>'+t('g4_rows').map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>'}).join('')+'</tbody></table></div><p class="callout">'+esc(t('g4_warn'))+'</p></div></details>';
+  return '<section class="view" data-view="guides">'+g1+g2+g3+g4+'</section>';
+}
+
+/* ---------- views: builder ---------- */
+function fld(f,label,o){
+  o=o||{};var v=S.draft[f];if(v==null)v='';
+  var num=o.num?' type="number" inputmode="numeric" min="0" step="1" data-num="1"':' type="'+(o.type||'text')+'"';
+  return '<div class="field" data-field="'+f+'"><label for="f-'+f+'">'+esc(label)+'</label><input id="f-'+f+'" data-f="'+f+'"'+num+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.auto?' autocomplete="'+o.auto+'"':' autocomplete="off"')+' value="'+esc(v)+'">'+(o.hint?'<small class="hint">'+esc(o.hint)+'</small>':'')+'<small class="errmsg" id="e-'+f+'" hidden></small></div>';
+}
+function sel(f,label,opts){
+  return '<div class="field" data-field="'+f+'"><label for="f-'+f+'">'+esc(label)+'</label><select id="f-'+f+'" data-f="'+f+'">'+opts.map(function(o){return '<option value="'+esc(o.v)+'"'+(S.draft[f]===o.v?' selected':'')+'>'+esc(o.l)+'</option>'}).join('')+'</select><small class="errmsg" id="e-'+f+'" hidden></small></div>';
+}
+function grantInfoTxt(){var g=GR();return t('grantInfo',fmt(g.max),g.co,dmy(g.deadline))}
+function orgSuggest(){var d=S.draft,v=(d.village||'').trim();if(v&&!(d.org||'').trim())return '<button type="button" class="suggest" data-a="useOrg">'+esc(t('useOrg',v))+'</button>';return ''}
+function stepHtml(n){
+  var d=S.draft;
+  if(n===1){
+    var regs=['osh','batken','jalal','naryn','issyk','talas','chui'].map(function(k){return {v:k,l:t('r_'+k)}});
+    var pos=['chair','member','head','other'].map(function(k){return {v:k,l:t('p_'+k)}});
+    return '<h2>'+esc(t('st1'))+'</h2>'+
+    sel('grantId',t('f_grant'),GRANTS.map(function(g){return {v:g.id,l:tr(g.title)}}))+
+    '<p class="ginfo" id="ginfo">'+esc(grantInfoTxt())+'</p>'+
+    sel('region',t('f_region'),regs)+
+    '<div class="row2">'+fld('district',t('f_district'),{ph:t('ph_district')})+fld('village',t('f_village'),{ph:t('ph_village')})+'</div>'+
+    '<div class="field" data-field="org"><label for="f-org">'+esc(t('f_org'))+'</label><input id="f-org" data-f="org" type="text" autocomplete="off" placeholder="'+esc(t('ph_org'))+'" value="'+esc(d.org)+'"><small class="hint">'+esc(t('orgHint'))+'</small><div id="orgs">'+orgSuggest()+'</div><small class="errmsg" id="e-org" hidden></small></div>'+
+    fld('name',t('f_name'),{ph:t('ph_name'),auto:'name'})+
+    '<div class="row2">'+fld('phone',t('f_phone'),{type:'tel',ph:t('ph_phone'),auto:'tel'})+sel('position',t('f_pos'),pos)+'</div>'+
+    '<p class="hint">'+esc(t('saved'))+'</p>';
+  }
+  if(n===2){
+    var cats=CATKEYS.map(function(k){return '<button type="button" class="cat" data-a="catpick" data-v="'+k+'" aria-pressed="'+(d.category===k)+'">'+esc(t('k_'+k))+'</button>'}).join('');
+    return '<h2>'+esc(t('st2'))+'</h2>'+
+    '<div class="field"><span class="lbl">'+esc(t('f_cat'))+'</span><div class="cats" role="group">'+cats+'</div></div>'+
+    '<div class="row2">'+fld('residents',t('f_res'),{num:1})+fld('vulnerable',t('f_vuln'),{num:1})+'</div>'+
+    '<div class="row2">'+fld('women',t('f_women'),{num:1})+fld('children',t('f_child'),{num:1})+'</div>'+
+    fld('title',t('f_title'),{ph:t('defTitle',t('k_'+d.category),(d.village||'…'))})+
+    '<div class="field"><span class="lbl">'+esc(t('tplTitle'))+'</span><p class="hint">'+esc(t('tplHint'))+'</p><div class="tpls" id="tpls">'+tplHtml()+'</div></div>'+
+    '<div class="field" data-field="problem"><label for="f-problem">'+esc(t('f_problem'))+'</label><textarea id="f-problem" data-f="problem" rows="6">'+esc(d.problem)+'</textarea><div class="cnt" id="pc">'+esc(t('chars',(d.problem||'').length))+'</div><small class="errmsg" id="e-problem" hidden></small></div>'+
+    '<div class="field" data-field="solution"><label for="f-solution">'+esc(t('f_solution'))+'</label><textarea id="f-solution" data-f="solution" rows="4" placeholder="'+esc(t('ph_solution'))+'" style="min-height:96px">'+esc(d.solution)+'</textarea></div>';
+  }
+  if(n===3){
+    return '<h2>'+esc(t('st3'))+'</h2><p class="ginfo" id="ginfo">'+esc(grantInfoTxt())+'</p>'+
+    fld('total',t('f_total'),{num:1})+fld('grant',t('f_gr'),{num:1})+fld('local',t('f_local'),{num:1})+fld('community',t('f_comm'),{num:1})+
+    '<div><button type="button" class="btn soft block" data-a="autofill">'+I.calc+esc(t('autofill'))+'</button><p class="hint" style="margin-top:6px">'+esc(t('autoHint'))+'</p></div>'+
+    '<div class="card" id="calc">'+calcHtml()+'</div><div id="s3err" class="banner" hidden></div>';
+  }
+  if(n===4){
+    var seg=[1,2,3,4,5,6].map(function(m){return '<label><input type="radio" name="dur" data-f="duration" value="'+m+'"'+(+d.duration===m?' checked':'')+'><span><b>'+m+'</b><small>'+esc(S.lang==='ky'?'ай':'мес.')+'</small></span></label>'}).join('');
+    var ms=[1,2,3,4].map(function(i){return '<label class="ms"><input type="checkbox" data-f="ms:'+(i-1)+'"'+(d.milestones[i-1]?' checked':'')+'><span>'+esc(t('ms'+i))+'</span><span class="when" id="w'+(i-1)+'"></span></label>'}).join('');
+    var mts=['balance','fee','budget','vol'].map(function(k){return {v:k,l:t('mt_'+k)}});
+    return '<h2>'+esc(t('st4'))+'</h2>'+
+    '<div class="field"><span class="lbl">'+esc(t('f_dur'))+'</span><div class="seg" role="radiogroup">'+seg+'</div></div>'+
+    '<div class="field"><span class="lbl">'+esc(t('f_ms'))+'</span><div class="mslist">'+ms+'</div></div>'+
+    sel('maintenance',t('f_maint'),mts)+
+    '<div class="field"><label for="f-note">'+esc(t('f_note'))+'</label><textarea id="f-note" data-f="note" rows="3" style="min-height:96px">'+esc(d.note)+'</textarea></div>';
+  }
+  return step5Html();
+}
+function tplHtml(){var arr=TPL[S.draft.category]||[];return arr.map(function(x,i){return '<button type="button" class="tpl" data-a="tpl" data-v="'+i+'"><span>'+esc(t('tplN'))+' '+(i+1)+'</span>'+esc(tr(x))+'</button>'}).join('')}
+
+function calcHtml(){
+  var c=calc(),g=GR(),den=Math.max(c.total,c.sum)||1,parts=[[c.gr,'var(--primary)'],[c.lo,'var(--accent)'],[c.cm,'var(--c3)']],off=25,seg='';
+  parts.forEach(function(p){var v=p[0]/den*100;if(v>0){seg+='<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+p[1]+'" stroke-width="6" stroke-dasharray="'+v.toFixed(3)+' '+(100-v).toFixed(3)+'" stroke-dashoffset="'+off.toFixed(3)+'"/>';off-=v}});
+  var svg='<svg class="donut" viewBox="0 0 42 42" role="img" aria-label="'+esc(t('cofinLbl'))+' '+pct(c.coPct)+'"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--line)" stroke-width="6"/>'+seg+'<text x="21" y="21.6" text-anchor="middle" class="dn-big">'+pct(c.coPct)+'</text><text x="21" y="26" text-anchor="middle" class="dn-small">'+esc(t('cofinLbl'))+'</text></svg>';
+  function row(color,label,amt,share){return '<li><i style="background:'+color+'"></i><div><small>'+esc(label)+'</small><b>'+fmt(amt)+' '+esc(t('som'))+' · '+pct(share)+'</b></div></li>'}
+  var legend='<ul class="legend">'+row('var(--primary)',t('lg_grant'),c.gr,c.total?c.gr/c.total*100:0)+row('var(--accent)',t('lg_local'),c.lo,c.total?c.lo/c.total*100:0)+row('var(--c3)',t('lg_comm'),c.cm,c.total?c.cm/c.total*100:0)+'</ul>';
+  function ck(ok,txt){return '<div class="ck '+(ok?'ok':'bad')+'">'+(ok?I.check:I.warn)+'<span>'+esc(txt)+'</span></div>'}
+  var checks='';
+  if(!(c.total>0))checks+=ck(false,t('ck_sum_none'));
+  else checks+=c.okSum?ck(true,t('ck_sum_ok',fmt(c.sum))):ck(false,t('ck_sum_bad',fmt(Math.abs(c.diff)),c.diff<0));
+  if(c.total>0)checks+=c.okCo?ck(true,t('ck_co_ok',pct(c.coPct),g.co)):ck(false,t('ck_co_bad',pct(c.coPct),g.co,fmt(c.need)));
+  if(c.gr>0)checks+=c.okMax?ck(true,t('ck_max_ok',fmt(g.max))):ck(false,t('ck_max_bad',fmt(g.max)));
+  if(c.gr>0&&!c.okMin)checks+=ck(false,t('ck_min_bad',fmt(g.min)));
+  return '<div class="donutrow">'+svg+legend+'</div><div class="checks">'+checks+'</div>';
+}
+
+function passportBody(pdf){
+  var m=model(),c=m.c,cut=function(s,n){return s.length>n?s.slice(0,n-1).trimEnd()+'…':s};
+  var prob=pdf?cut(m.problem,620):m.problem,sol=pdf?cut(m.solution,320):m.solution;
+  function kv(k,v){return '<dt>'+esc(k)+'</dt><dd>'+esc(v||'—')+'</dd>'}
+  function bud(color,l,a,s){return '<div><span><i style="background:'+color+'"></i>'+esc(l)+'</span><span>'+fmt(a)+' '+esc(t('som'))+' · '+pct(s)+'</span></div>'}
+  var tot=c.total||1;
+  return '<div class="p-head"><div class="p-kicker">'+esc(t('passport'))+'</div><h2 class="p-title">'+esc(m.title)+'</h2><div class="p-sub">'+esc(tr(m.g.title))+'</div></div>'+
+  '<dl class="p-kv">'+kv(t('d_place'),m.place)+kv(t('f_org'),m.org)+kv(t('d_contact'),[m.name,m.posName,m.phone].filter(Boolean).join(', '))+kv(t('d_cat'),m.catName)+kv(t('d_dur'),t('months',m.dur))+'</dl>'+
+  '<div class="p-sec"><h4 class="sec-h">'+esc(t('d_benef'))+'</h4><div class="p-nums"><div><b>'+fmt(m.res)+'</b><small>'+esc(t('f_res'))+'</small></div><div><b>'+fmt(m.women)+'</b><small>'+esc(t('f_women'))+'</small></div><div><b>'+fmt(m.children)+'</b><small>'+esc(t('f_child'))+'</small></div><div><b>'+fmt(m.vuln)+'</b><small>'+esc(t('f_vuln'))+'</small></div></div></div>'+
+  '<div class="p-sec"><h4 class="sec-h">'+esc(t('f_problem'))+'</h4><p>'+esc(prob||'—')+'</p>'+(sol?'<h4 class="sec-h" style="margin-top:6px">'+esc(t('f_solution'))+'</h4><p>'+esc(sol)+'</p>':'')+'</div>'+
+  '<div class="p-sec"><h4 class="sec-h">'+esc(t('d_s4'))+'</h4><div class="stack"><i style="width:'+Math.min(100,c.gr/Math.max(tot,c.sum)*100)+'%;background:var(--primary)"></i><i style="width:'+Math.min(100,c.lo/Math.max(tot,c.sum)*100)+'%;background:var(--accent)"></i><i style="width:'+Math.min(100,c.cm/Math.max(tot,c.sum)*100)+'%;background:var(--c3)"></i></div><div class="p-bud">'+
+    bud('var(--primary)',t('lg_grant'),c.gr,c.total?c.gr/c.total*100:0)+bud('var(--accent)',t('lg_local'),c.lo,c.total?c.lo/c.total*100:0)+bud('var(--c3)',t('lg_comm'),c.cm,c.total?c.cm/c.total*100:0)+
+    '<div style="font-weight:700;border-top:1px solid var(--line);padding-top:4px"><span>'+esc(t('d_total'))+'</span><span>'+fmt(c.total)+' '+esc(t('som'))+'</span></div></div></div>'+
+  '<div class="p-sec"><h4 class="sec-h">'+esc(t('d_s5'))+'</h4><ul class="p-sched">'+m.sched.map(function(s){return '<li><span>'+esc(s.name)+'</span><span>'+esc(s.label)+'</span></li>'}).join('')+'</ul></div>'+
+  '<div class="p-sec"><h4 class="sec-h">'+esc(t('d_s6'))+'</h4><p>'+esc(m.maint)+(m.note?' · '+esc(pdf?cut(m.note,200):m.note):'')+'</p></div>';
+}
+function issues(){var out=[];for(var s=1;s<=3;s++)validate(s).forEach(function(e){out.push({step:s,msg:(e.f==='calc'?t('e_calc'):t('f_'+({grantId:'grant',village:'village',org:'org',name:'name',phone:'phone',residents:'res',problem:'problem',total:'total',grant:'gr'}[e.f]||'grant'))+': '+e.msg)})});return out}
+function step5Html(){
+  var iss=issues(),box;
+  if(iss.length){box='<div><p class="lbl" style="margin-bottom:8px">'+esc(t('notReady'))+'</p><div class="issues">'+iss.map(function(i){return '<div class="issue"><span>'+esc(i.msg)+'</span><button type="button" data-a="goStep" data-v="'+i.step+'">'+esc(t('go'))+'</button></div>'}).join('')+'</div></div>'}
+  else box='<div class="okbox">'+I.check+'<span>'+esc(t('ready'))+'</span></div>';
+  return '<h2>'+esc(t('st5'))+'</h2>'+box+'<div class="card"><div class="pass" id="pass">'+passportBody(false)+'</div></div>'+
+  '<div class="exports"><button type="button" class="btn primary block" data-a="docx">'+I.down+esc(t('dl_docx'))+'</button><button type="button" class="btn accent block" data-a="pdf">'+I.down+esc(t('dl_pdf'))+'</button><button type="button" class="btn ghost block" data-a="copy">'+I.copy+esc(t('copyTxt'))+'</button></div>'+
+  '<p class="hint">'+esc(t('dlHint'))+'</p><textarea class="cbox" id="cbox" readonly hidden></textarea>'+
+  '<div id="resetbox"><button type="button" class="btn ghost block" data-a="reset">'+esc(t('reset'))+'</button></div>';
+}
+function viewBuilder(){
+  var n=S.step,ol='';
+  for(var i=1;i<=5;i++){var cls=i<n?'done':(i===n?'cur':'');ol+='<li class="'+cls+'"><button type="button"'+(i<n?' data-a="goStep" data-v="'+i+'"':' tabindex="-1" aria-hidden="true"')+' aria-label="'+esc(t('step')+' '+i)+'">'+(i<n?I.check:i)+'</button></li>'}
+  var nav=n===1?'<div class="wnav single"><button type="button" class="btn primary" data-a="next">'+esc(t('next'))+'</button></div>':
+    (n<5?'<div class="wnav"><button type="button" class="btn ghost" data-a="back">'+esc(t('back'))+'</button><button type="button" class="btn primary" data-a="next">'+esc(t('next'))+'</button></div>':'<div class="wnav single"><button type="button" class="btn ghost" data-a="back">'+esc(t('back'))+'</button></div>');
+  return '<section class="view" data-view="builder"><div class="stepper"><ol>'+ol+'</ol><p class="st-title"><b>'+esc(t('step'))+' '+n+'/5</b> · '+esc(t('st'+n))+'</p></div>'+
+  '<form class="stepbody '+S.dir+'" id="wiz" novalidate>'+stepHtml(n)+'</form>'+nav+'</section>';
+}
+
+/* ---------- render ---------- */
+var viewEl=$('#view'),navEl=$('#nav'),toastEl=$('#toast');
+function renderChrome(){
+  $('#tag').textContent=t('tag');
+  $$('.lang button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===S.lang))});
+  document.documentElement.lang=S.lang==='ky'?'ky':'ru';
+  navEl.innerHTML=TABS.map(function(k){return '<button type="button" data-a="tab" data-v="'+k+'"'+(S.tab===k?' aria-current="page"':'')+'>'+I[k]+'<span>'+esc(t('t_'+k))+'</span></button>'}).join('');
+}
+function render(anim){
+  renderChrome();
+  viewEl.innerHTML=S.tab==='grants'?viewGrants():(S.tab==='guides'?viewGuides():viewBuilder());
+  if(anim){var v=viewEl.firstElementChild;if(v&&S.tab!=='builder')v.classList.add('enter');else if(v)v.classList.add('enter')}
+  if(S.tab==='builder'){updateSchedule();if(S.step===5)preload()}
+}
+function setTab(tab){
+  if(tab===S.tab){window.scrollTo({top:0,behavior:'smooth'});return}
+  S.tab=tab;render(true);window.scrollTo(0,0);
+  try{if(location.hash!=='#'+tab)location.hash=tab}catch(e){}
+}
+window.addEventListener('hashchange',function(){var h=(location.hash||'').slice(1);if(TABS.indexOf(h)>=0&&h!==S.tab){S.tab=h;render(true);window.scrollTo(0,0)}});
+function goStep(n,dir){S.dir=dir||(n>=S.step?'fwd':'back');S.step=n;save();render(false);viewEl.firstElementChild.classList.add('enter');window.scrollTo(0,0)}
+
+var toastT;function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('on')},3600)}
+
+/* ---------- live updates ---------- */
+function updateCalc(){var el=$('#calc');if(el)el.innerHTML=calcHtml();var b=$('#s3err');if(b)b.hidden=true}
+function updateSchedule(){var s=schedule(),d=S.draft,j=0;for(var i=0;i<4;i++){var w=$('#w'+i);if(!w)continue;if(d.milestones[i]){w.textContent=s[j]?s[j].label:'';j++}else w.textContent=''}}
+function updateOrgSuggest(){var el=$('#orgs');if(el)el.innerHTML=orgSuggest()}
+function setVal(f,v){var el=$('#f-'+f);if(el)el.value=v}
+function clearErr(f){var box=$('[data-field="'+f+'"]');if(box)box.classList.remove('invalid');var e=$('#e-'+f);if(e)e.hidden=true}
+function showErrors(errs){
+  $$('.field.invalid').forEach(function(x){x.classList.remove('invalid')});$$('.errmsg').forEach(function(x){x.hidden=true});
+  var first=null;
+  errs.forEach(function(er){
+    if(er.f==='calc'){var b=$('#s3err');if(b){b.textContent=er.msg;b.hidden=false;first=first||b}return}
+    var box=$('[data-field="'+er.f+'"]'),m=$('#e-'+er.f);if(box)box.classList.add('invalid');if(m){m.textContent=er.msg;m.hidden=false}first=first||box;
+  });
+  if(first){try{first.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}var inp=first.querySelector&&first.querySelector('input,select,textarea');if(inp)try{inp.focus({preventScroll:true})}catch(e){}}
+}
+
+/* ---------- events ---------- */
+document.addEventListener('submit',function(e){e.preventDefault()});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,v=b.dataset.v;
+  switch(a){
+    case 'tab':setTab(v);break;
+    case 'lang':if(S.lang!==v){S.lang=v;save();render(false)}break;
+    case 'cat':S.filter.cat=v;render(false);break;
+    case 'status':S.filter.status=v;render(false);break;
+    case 'toggle':S.open[v]=!S.open[v];$('#glist').innerHTML=grantList();break;
+    case 'apply':S.draft.grantId=v;S.tab='builder';S.step=1;S.dir='fwd';save();render(true);window.scrollTo(0,0);try{location.hash='builder'}catch(x){}break;
+    case 'next':var er=validate(S.step);if(er.length){showErrors(er);break}goStep(Math.min(5,S.step+1),'fwd');break;
+    case 'back':goStep(Math.max(1,S.step-1),'back');break;
+    case 'goStep':goStep(+v);break;
+    case 'catpick':S.draft.category=v;save();$$('.cat').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.v===v))});$('#tpls').innerHTML=tplHtml();var ti=$('#f-title');if(ti)ti.placeholder=t('defTitle',t('k_'+v),S.draft.village||'…');break;
+    case 'tpl':var txt=tr(TPL[S.draft.category][+v]),ta=$('#f-problem'),cur=(S.draft.problem||'').trim();S.draft.problem=cur?cur+'\n\n'+txt:txt;ta.value=S.draft.problem;$('#pc').textContent=t('chars',S.draft.problem.length);clearErr('problem');save();ta.focus({preventScroll:true});break;
+    case 'useOrg':S.draft.org=S.draft.village.trim()+' АӨК';setVal('org',S.draft.org);updateOrgSuggest();clearErr('org');save();break;
+    case 'autofill':autofill();break;
+    case 'toCalc':S.tab='builder';S.step=3;S.dir='fwd';save();render(true);window.scrollTo(0,0);try{location.hash='builder'}catch(x){}break;
+    case 'docx':if(issues().length){toast(S.lang==='ky'?'Экспорттон мурун бардык каталарды оңдоңуз.':'Перед экспортом исправьте все ошибки в заявке.');goStep(5);break}exportDocx(b);break;
+    case 'pdf':if(issues().length){toast(S.lang==='ky'?'Экспорттон мурун бардык каталарды оңдоңуз.':'Перед экспортом исправьте все ошибки в заявке.');goStep(5);break}exportPdf(b);break;
+    case 'copy':if(issues().length){toast(S.lang==='ky'?'Алгач арыздагы каталарды оңдоңуз.':'Сначала исправьте ошибки в заявке.');goStep(5);break}copyText();break;
+    case 'protocol':exportProtocol(b);break;
+    case 'reset':$('#resetbox').innerHTML='<div class="confirm"><p>'+esc(t('resetAsk'))+'</p><div class="row2"><button type="button" class="btn ghost" data-a="resetNo">'+esc(t('no'))+'</button><button type="button" class="btn primary" data-a="resetYes">'+esc(t('yes'))+'</button></div></div>';break;
+    case 'resetNo':$('#resetbox').innerHTML='<button type="button" class="btn ghost block" data-a="reset">'+esc(t('reset'))+'</button>';break;
+    case 'resetYes':S.draft=defDraft();S.step=1;S.dir='back';save();render(true);window.scrollTo(0,0);break;
+  }
+});
+function onField(el){
+  var f=el.dataset.f;if(!f)return;var d=S.draft,v=el.type==='checkbox'?el.checked:el.value;
+  if(f.indexOf('ms:')===0){d.milestones[+f.slice(3)]=v;updateSchedule()}
+  else if(el.dataset.num!==undefined){d[f]=v===''?'':Math.max(0,Number(v)||0)}
+  else if(f==='duration'){d.duration=+v;updateSchedule()}
+  else d[f]=v;
+  save();clearErr(f);
+  if(f==='total'||f==='grant'||f==='local'||f==='community')updateCalc();
+  if(f==='village'||f==='org')updateOrgSuggest();
+  if(f==='village'){var ti=$('#f-title');if(ti)ti.placeholder=t('defTitle',t('k_'+d.category),(d.village||'…'))}
+  if(f==='problem'){var pc=$('#pc');if(pc)pc.textContent=t('chars',(d.problem||'').length)}
+  if(f==='grantId'){var gi=$('#ginfo');if(gi)gi.textContent=grantInfoTxt()}
+}
+document.addEventListener('input',function(e){
+  if(e.target.id==='q'){S.filter.q=e.target.value;$('#glist').innerHTML=grantList();return}
+  if(e.target.dataset&&e.target.dataset.f)onField(e.target);
+});
+document.addEventListener('change',function(e){
+  var el=e.target;
+  if(el.dataset&&el.dataset.chk){S.checks[el.dataset.chk]=el.checked;save();var cp=checkProgress();$('#cpl').textContent=cp.n+' / '+cp.total;$('#cpb').style.width=(cp.n/cp.total*100)+'%';return}
+  if(el.dataset&&el.dataset.f)onField(el);
+});
+function autofill(){
+  var d=S.draft,g=GR(),total=+d.total||0;
+  if(!(total>0)){showErrors([{f:'total',msg:t('numReq')}]);return}
+  var gr=Math.min(g.max,Math.round(total*(100-g.co)/100)),rest=total-gr,lo=Math.round(rest/2),cm=rest-lo;
+  d.grant=gr;d.local=lo;d.community=cm;setVal('grant',gr);setVal('local',lo);setVal('community',cm);
+  ['grant','local','community'].forEach(clearErr);save();updateCalc();
+}
+
+/* ---------- export ---------- */
+var LIBS={
+  docx:{url:'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js',ok:function(){return window.docx}},
+  pdf:{url:'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',ok:function(){return window.html2pdf}}
+};
+function loadLib(k){
+  var Lb=LIBS[k];if(Lb.ok())return Promise.resolve();if(Lb.p)return Lb.p;
+  Lb.p=new Promise(function(res,rej){var s=document.createElement('script');s.src=Lb.url;s.onload=function(){Lb.ok()?res():(Lb.p=null,rej(new Error('missing')))};s.onerror=function(){Lb.p=null;rej(new Error('load'))};document.head.appendChild(s)});
+  return Lb.p;
+}
+function preload(){setTimeout(function(){loadLib('docx').catch(function(){})},1200)}
+function fileName(prefix,ext){var base=(S.draft.village||'').trim().replace(/[^\p{L}\p{N}._ -]+/gu,'').trim().replace(/\s+/g,'-');return prefix+(base?'-'+base:'')+'.'+ext}
+function saveBlob(blob,name){var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(url);a.remove()},4000)}
+function busy(btn,on){if(btn)btn.disabled=on}
+
+function buildDocx(m){
+  var D=window.docx,Document=D.Document,Paragraph=D.Paragraph,TextRun=D.TextRun,Table=D.Table,TableRow=D.TableRow,TableCell=D.TableCell,WidthType=D.WidthType,AlignmentType=D.AlignmentType,BorderStyle=D.BorderStyle,ShadingType=D.ShadingType,Footer=D.Footer,PageNumber=D.PageNumber,PageBreak=D.PageBreak,HeadingLevel=D.HeadingLevel;
+  var FONT='Times New Roman',W=9355,c=m.c;
+  function run(text,o){o=o||{};return new TextRun({text:text,font:FONT,size:o.size||24,bold:o.bold,italics:o.italics,color:o.color})}
+  function para(text,o){o=o||{};return new Paragraph({alignment:o.align,spacing:{before:o.before||0,after:o.after==null?120:o.after,line:o.line||320},keepNext:o.keepNext,indent:o.indent,children:[run(text,o)]})}
+  function body(text){return String(text||'—').split(/\n+/).map(function(s){return para(s,{align:AlignmentType.JUSTIFIED,indent:{firstLine:567}})})}
+  function h1(text){return new Paragraph({heading:HeadingLevel.HEADING_1,keepNext:true,spacing:{before:320,after:160},border:{bottom:{style:BorderStyle.SINGLE,size:6,color:'0F766E',space:2}},children:[run(text,{bold:true,size:28,color:'0F766E'})]})}
+  var bd={style:BorderStyle.SINGLE,size:4,color:'94A3B8'},borders={top:bd,bottom:bd,left:bd,right:bd};
+  function cell(text,w,o){o=o||{};return new TableCell({width:{size:w,type:WidthType.DXA},borders:borders,shading:o.fill?{type:ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,margins:{top:80,bottom:80,left:120,right:120},
+    children:String(text==null||text===''?'—':text).split('\n').map(function(s){return new Paragraph({alignment:o.align,spacing:{after:0},children:[run(s,{size:22,bold:o.bold})]})})})}
+  function table(widths,rows){return new Table({width:{size:widths.reduce(function(a,b){return a+b},0),type:WidthType.DXA},columnWidths:widths,rows:rows})}
+  function kvTable(rows){return table([3000,W-3000],rows.map(function(r){return new TableRow({children:[cell(r[0],3000,{fill:'E3F3F0',bold:true}),cell(r[1],W-3000)]})}))}
+  var gap=function(n){return para('',{before:n||0,after:0})};
+  var ch=[];
+  ch.push(gap(1400),para(t('d_title'),{align:AlignmentType.CENTER,bold:true,size:40,color:'0F766E',after:240}));
+  ch.push(para(tr(m.g.title),{align:AlignmentType.CENTER,size:28,after:80}),para(tr(m.g.funder),{align:AlignmentType.CENTER,italics:true,size:24,after:600}));
+  ch.push(para(t('d_project')+':',{align:AlignmentType.CENTER,size:24,after:60}),para(m.title,{align:AlignmentType.CENTER,bold:true,size:32,after:600}));
+  ch.push(para(t('d_applicant')+': '+(m.org||'—'),{align:AlignmentType.CENTER,after:60}),para(m.place,{align:AlignmentType.CENTER,after:1400}),para(String(today.getFullYear()),{align:AlignmentType.CENTER,bold:true}));
+  ch.push(new Paragraph({children:[new PageBreak()]}));
+  ch.push(h1(t('d_s1')));
+  ch.push(kvTable([[t('d_program'),tr(m.g.title)],[t('d_funder'),tr(m.g.funder)],[t('d_project'),m.title],[t('d_applicant'),m.org],[t('d_place'),m.place],[t('d_contact'),[m.name,m.posName,m.phone].filter(Boolean).join(', ')],[t('d_cat'),m.catName],[t('d_dur'),t('months',m.dur)],[t('d_date'),m.date]]));
+  ch.push(h1(t('d_s2')));
+  ch.push.apply(ch,body(m.problem));
+  ch.push(para(t('d_benef')+':',{bold:true,before:120,keepNext:true}));
+  ch.push(kvTable([[t('f_res'),fmt(m.res)+' '+t('unit_p')],[t('f_women'),fmt(m.women)+' '+t('unit_p')],[t('f_child'),fmt(m.children)+' '+t('unit_p')],[t('f_vuln'),fmt(m.vuln)]]));
+  ch.push(h1(t('d_s3')));
+  ch.push.apply(ch,body(m.solution));
+  ch.push(h1(t('d_s4')));
+  var cw=[4455,2800,2100];
+  ch.push(table(cw,[
+    new TableRow({tableHeader:true,children:[cell(t('d_source'),cw[0],{fill:'E3F3F0',bold:true}),cell(t('d_amount'),cw[1],{fill:'E3F3F0',bold:true,align:AlignmentType.RIGHT}),cell(t('d_share'),cw[2],{fill:'E3F3F0',bold:true,align:AlignmentType.RIGHT})]}),
+    new TableRow({children:[cell(t('lg_grant'),cw[0]),cell(fmt(c.gr),cw[1],{align:AlignmentType.RIGHT}),cell(pct(c.total?c.gr/c.total*100:0),cw[2],{align:AlignmentType.RIGHT})]}),
+    new TableRow({children:[cell(t('lg_local'),cw[0]),cell(fmt(c.lo),cw[1],{align:AlignmentType.RIGHT}),cell(pct(c.total?c.lo/c.total*100:0),cw[2],{align:AlignmentType.RIGHT})]}),
+    new TableRow({children:[cell(t('lg_comm'),cw[0]),cell(fmt(c.cm),cw[1],{align:AlignmentType.RIGHT}),cell(pct(c.total?c.cm/c.total*100:0),cw[2],{align:AlignmentType.RIGHT})]}),
+    new TableRow({children:[cell(t('d_total'),cw[0],{bold:true}),cell(fmt(c.total),cw[1],{bold:true,align:AlignmentType.RIGHT}),cell('100%',cw[2],{bold:true,align:AlignmentType.RIGHT})]})
+  ]));
+  ch.push(para(c.okCo?t('d_coOk',pct(c.coPct),m.g.co):t('d_coBad',pct(c.coPct),m.g.co),{before:160}));
+  ch.push(h1(t('d_s5')));
+  var sw=[6355,3000];
+  ch.push(table(sw,[new TableRow({tableHeader:true,children:[cell(t('d_stage'),sw[0],{fill:'E3F3F0',bold:true}),cell(t('d_period'),sw[1],{fill:'E3F3F0',bold:true})]})].concat(m.sched.map(function(s){return new TableRow({children:[cell(s.name,sw[0]),cell(s.label,sw[1])]})}))));
+  ch.push(h1(t('d_s6')));
+  ch.push.apply(ch,body(m.maint+(m.note?'\n'+m.note:'')));
+  ch.push(h1(t('d_s7')));
+  m.docs.forEach(function(x,i){ch.push(para((i+1)+'. '+x,{after:80}))});
+  ch.push(para(t('d_sign')+':',{bold:true,before:480,keepNext:true}));
+  var nb={style:BorderStyle.NONE,size:0,color:'FFFFFF'},nob={top:nb,bottom:nb,left:nb,right:nb};
+  function sig(label){return new TableCell({width:{size:W/2,type:WidthType.DXA},borders:nob,children:[para(label,{bold:true,after:360}),para('______________________',{after:60}),para(t('d_date2')+': ____ . ____ . ______',{size:22})]})}
+  ch.push(new Table({width:{size:W,type:WidthType.DXA},columnWidths:[Math.floor(W/2),Math.ceil(W/2)],rows:[new TableRow({children:[sig(t('d_aok')+(m.name?' ('+m.name+')':'')),sig(t('d_head'))]})]}));
+  return new Document({creator:'Айыл-Грант',title:m.title,styles:{default:{document:{run:{font:FONT,size:24}}}},
+    sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,bottom:1134,left:1417,right:1134}}},
+      footers:{default:new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({children:[t('d_page')+' ',PageNumber.CURRENT,' / ',PageNumber.TOTAL_PAGES],font:FONT,size:18,color:'64748B'})]})]})},
+      children:ch}]});
+}
+function buildProtocol(){
+  var D=window.docx,Document=D.Document,Paragraph=D.Paragraph,TextRun=D.TextRun,AlignmentType=D.AlignmentType,Footer=D.Footer,PageNumber=D.PageNumber;
+  var FONT='Times New Roman';
+  function p(text,o){o=o||{};return new Paragraph({alignment:o.align,spacing:{before:o.before||0,after:o.after==null?160:o.after,line:340},indent:o.indent,children:[new TextRun({text:text,font:FONT,size:o.size||24,bold:o.bold,italics:o.italics,color:o.color})]})}
+  var ln='____________________________________________';
+  var ch=[
+    p(t('d_pTitle')+' '+t('d_pNo')+' ____',{align:AlignmentType.CENTER,bold:true,size:30,after:200}),
+    p('____________ '+(S.lang==='ky'?'айылы':'село')+'                                         ____ . ____ . 20___',{after:300}),
+    p(t('d_pPlace')+': '+ln),
+    p(t('d_pAtt')+': _____ '+t('unit_p')+' ('+(S.lang==='ky'?'тизме тиркелди':'список прилагается')+'), '+(S.lang==='ky'?'анын ичинде аялдар':'в том числе женщин')+' ____, '+(S.lang==='ky'?'жаштар':'молодёжи')+' ____.'),
+    p(t('d_pChair')+': '+ln),p(t('d_pSec')+': '+ln,{after:300}),
+    p(t('d_pAgenda')+':',{bold:true}),
+    p(S.lang==='ky'?'1. Айылдын артыкчылыктуу маселелерин талкуулоо.':'1. Обсуждение приоритетных проблем села.',{indent:{left:360},after:80}),
+    p(S.lang==='ky'?'2. Грантка сунушталуучу долбоорду тандоо.':'2. Выбор проекта для подачи на грант.',{indent:{left:360},after:80}),
+    p(S.lang==='ky'?'3. Айыл өкмөттүн жана элдин тең каржылоого салымын макулдашуу.':'3. Согласование взноса айыл окмоту и жителей в софинансирование.',{indent:{left:360},after:300}),
+    p(t('d_pHeard')+':',{bold:true}),p(ln+ln),p(ln+ln,{after:300}),
+    p(t('d_pDecided')+':',{bold:true}),p(ln+ln),p(ln+ln,{after:300}),
+    p(t('d_pVote')+': '+t('d_pFor')+' _____, '+t('d_pAgainst')+' _____, '+t('d_pAbs')+' _____.',{after:500}),
+    p(t('d_pChair')+': ____________________ / ____________________ /'),
+    p(t('d_pSec')+': ____________________ / ____________________ /',{after:400}),
+    p(t('d_pNote'),{italics:true,size:20,color:'64748B'})
+  ];
+  return new Document({creator:'Айыл-Грант',title:t('d_pTitle'),styles:{default:{document:{run:{font:FONT,size:24}}}},
+    sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,bottom:1134,left:1417,right:1134}}},
+      footers:{default:new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({children:[t('d_page')+' ',PageNumber.CURRENT],font:FONT,size:18,color:'64748B'})]})]})},children:ch}]});
+}
+function exportDocx(btn){
+  busy(btn,true);toast(t('preparing'));
+  loadLib('docx').then(function(){return window.docx.Packer.toBlob(buildDocx(model()))}).then(function(blob){saveBlob(blob,fileName('Zayavka','docx'));toast(t('done'))})
+  .catch(function(){toast(t('libFail'))}).then(function(){busy(btn,false)});
+}
+function exportProtocol(btn){
+  busy(btn,true);toast(t('preparing'));
+  loadLib('docx').then(function(){return window.docx.Packer.toBlob(buildProtocol())}).then(function(blob){saveBlob(blob,'Protokol-aiyl-chogulushu.docx');toast(t('done'))})
+  .catch(function(){toast(t('libFail'))}).then(function(){busy(btn,false)});
+}
+function exportPdf(btn){
+  busy(btn,true);toast(t('preparing'));
+  var holder;
+  loadLib('pdf').then(function(){
+    holder=document.createElement('div');holder.className='pdfroot';holder.innerHTML='<div class="pass">'+passportBody(true)+'</div>';document.body.appendChild(holder);
+    return window.html2pdf().set({margin:[8,8,8,8],filename:fileName('Pasport','pdf'),image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#ffffff',windowWidth:794},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['avoid-all']}}).from(holder).save();
+  }).then(function(){toast(t('done'))}).catch(function(){toast(t('libFail'))}).then(function(){if(holder)holder.remove();busy(btn,false)});
+}
+function plainText(){
+  var m=model(),c=m.c,o=[];
+  o.push(t('d_title'),'',t('d_project')+': '+m.title,t('d_program')+': '+tr(m.g.title),t('d_funder')+': '+tr(m.g.funder),t('d_applicant')+': '+m.org,t('d_place')+': '+m.place,t('d_contact')+': '+[m.name,m.posName,m.phone].filter(Boolean).join(', '),'');
+  o.push(t('d_s2'),m.problem||'—','',t('d_benef')+': '+t('f_res')+' '+fmt(m.res)+'; '+t('f_women')+' '+fmt(m.women)+'; '+t('f_child')+' '+fmt(m.children)+'; '+t('f_vuln')+' '+fmt(m.vuln),'');
+  o.push(t('d_s3'),m.solution||'—','',t('d_s4'),t('lg_grant')+': '+fmt(c.gr)+' ('+pct(c.total?c.gr/c.total*100:0)+')',t('lg_local')+': '+fmt(c.lo)+' ('+pct(c.total?c.lo/c.total*100:0)+')',t('lg_comm')+': '+fmt(c.cm)+' ('+pct(c.total?c.cm/c.total*100:0)+')',t('d_total')+': '+fmt(c.total),'');
+  o.push(t('d_s5'),t('d_dur')+': '+t('months',m.dur));m.sched.forEach(function(s){o.push('- '+s.name+': '+s.label)});
+  o.push('',t('d_s6'),m.maint+(m.note?'. '+m.note:''),'',t('d_s7'));m.docs.forEach(function(x,i){o.push((i+1)+'. '+x)});
+  return o.join('\n');
+}
+function copyText(){
+  var txt=plainText(),box=$('#cbox');
+  function fallback(){box.hidden=false;box.value=txt;box.focus();box.select();try{document.execCommand('copy')&&toast(t('copied'))}catch(e){}}
+  try{navigator.clipboard.writeText(txt).then(function(){toast(t('copied'))},fallback)}catch(e){fallback()}
+}
+
+/* ---------- boot ---------- */
+render(true);
+})();
+</script>
+
+</body>
+</html>
